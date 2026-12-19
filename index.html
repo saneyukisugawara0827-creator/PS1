@@ -374,7 +374,7 @@
       <div class="tri-inner"></div>
     </div>
     <div class="sce-text">Sony Computer<br>Entertainment</div>
-    <div class="tap-start" id="tap-start-label">▶ タップして電源ON</div>
+    <div class="tap-start" id="tap-start-label">▶ 画面タップで電源投入</div>
   </div>
 
   <!-- 2. 黒PSロゴ画面 -->
@@ -403,13 +403,13 @@
       </div>
       <div class="bios-icon-card" onclick="bootGameDisc()">
         <div class="card-art">⚫</div>
-        <div class="card-text">ディスクきどう</div>
+        <div class="card-text">ディスク起動</div>
       </div>
     </div>
 
     <div class="pad-guide">
-      <span><span class="mark-o">〇</span> けってい</span>
-      <span onclick="resetSystem()" style="cursor:pointer; color:#ffe600;">[ リセット ]</span>
+      <span><span class="mark-o">〇</span> 決定</span>
+      <span onclick="resetSystem()" style="cursor:pointer; color:#ffe600;">[ 再起動 ]</span>
     </div>
   </div>
 
@@ -417,19 +417,19 @@
   <div id="mc-screen" class="sub-screen">
     <div class="bios-header">
       <div style="font-weight:bold;">メモリーカード (SLOT 1)</div>
-      <div style="font-size:12px;" id="free-blocks">のこり 9 ブロック</div>
+      <div style="font-size:12px;" id="free-blocks">空き容量 9 ブロック</div>
     </div>
     <div class="mc-body">
       <div class="mc-grid" id="mc-grid"></div>
       <div class="mc-actions">
-        <button class="mc-cmd-btn" id="btn-copy" onclick="copySave()" disabled>コピー</button>
-        <button class="mc-cmd-btn" id="btn-del" onclick="deleteSave()" disabled>さくじょ</button>
+        <button class="mc-cmd-btn" id="btn-copy" onclick="copySave()" disabled>複製</button>
+        <button class="mc-cmd-btn" id="btn-del" onclick="deleteSave()" disabled>削除</button>
       </div>
     </div>
-    <div class="mc-status-bar" id="mc-status">ブロックをえらんでください。</div>
+    <div class="mc-status-bar" id="mc-status">ブロックを選択してください。</div>
     <div class="pad-guide" style="margin-top:8px;">
-      <span><span class="mark-o">〇</span> せんたく</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
+      <span><span class="mark-o">〇</span> 選択</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> 戻る</span>
     </div>
   </div>
 
@@ -453,8 +453,8 @@
       </div>
     </div>
     <div class="pad-guide">
-      <span><span class="mark-o">〇</span> さいせい</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
+      <span><span class="mark-o">〇</span> 再生</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> 戻る</span>
     </div>
   </div>
 
@@ -466,15 +466,15 @@
     </div>
     <canvas id="game-canvas" onclick="boostCube()"></canvas>
     <div class="pad-guide">
-      <span>画面タップでポリゴン加速</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> BIOSへもどる</span>
+      <span>画面タップで立体回転加速</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> BIOSへ戻る</span>
     </div>
   </div>
 </div>
 <script>
   let audioCtx = null;
   let isBooting = false;
-  let isEarlyBios = false; // false: 後期型(青), true: 前期型(灰＋虹色タイル)
+  let isEarlyBios = false;
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -597,7 +597,6 @@
     document.querySelectorAll('.sub-screen').forEach(el => el.classList.remove('active'));
   }
 
-  // === 背景描画（後期型: 青ポリゴン / 前期型: グレー＋虹色タイル） ===
   const bgCanvas = document.getElementById('bg-canvas');
   const bgCtx = bgCanvas.getContext('2d');
   const polys = Array.from({ length: 14 }, () => ({
@@ -652,7 +651,6 @@
   }
   drawBg();
 
-  // === ドット絵アイコン描画（8x8ピクセルアート） ===
   const pixelArts = {
     chocobo: { c: '#ffde00', m: ['00111000','01111100','01011000','00111100','01111110','01111100','00101000','01101100'] },
     car:     { c: '#ff4444', m: ['00000000','00111100','01111110','11111111','11111111','01000010','01000010','00000000'] },
@@ -675,12 +673,12 @@
   }
 
   let slots = [
-    { key: 'chocobo', name: 'ファイナル・ファンタジーVII', info: 'セーブ01 / ミッドガル (1ブロック)' },
-    { key: 'car', name: 'グランツーリスモ', info: 'ガレージデータ / A級 (1ブロック)' },
-    { key: 'zombie', name: 'バイオハザード', info: 'クリス編 ようかん1F (1ブロック)' },
+    { key: 'chocobo', name: 'ファイナル・ファンタジーVII', info: '記録01 / ミッドガル (1ブロック)' },
+    { key: 'car', name: 'グランツーリスモ', info: '車庫記録 / A級 (1ブロック)' },
+    { key: 'zombie', name: 'バイオハザード', info: 'クリス編 洋館1F (1ブロック)' },
     { key: 'box', name: 'メタルギア・ソリッド', info: 'シャドー・モセス島 (1ブロック)' },
-    { key: 'cap', name: 'パラッパラッパー', info: 'STAGE 3 クリア (1ブロック)' },
-    { key: 'ball', name: 'ウイニングイレブン', info: 'リーグデータ (1ブロック)' },
+    { key: 'cap', name: 'パラッパラッパー', info: 'STAGE 3 達成 (1ブロック)' },
+    { key: 'ball', name: 'ウイニングイレブン', info: '大会記録 (1ブロック)' },
     null, null, null, null, null, null, null, null, null
   ];
   let selectedSlot = -1;
@@ -688,7 +686,7 @@
   function renderMc() {
     const grid = document.getElementById('mc-grid');
     grid.innerHTML = '';
-    document.getElementById('free-blocks').textContent = `のこり ${slots.filter(s => s === null).length} ブロック`;
+    document.getElementById('free-blocks').textContent = `空き容量 ${slots.filter(s => s === null).length} ブロック`;
 
     slots.forEach((item, idx) => {
       const div = document.createElement('div');
@@ -715,7 +713,7 @@
     const btnCopy = document.getElementById('btn-copy');
     const btnDel = document.getElementById('btn-del');
     if (selectedSlot === -1 || !slots[selectedSlot]) {
-      status.innerHTML = selectedSlot === -1 ? 'ブロックをえらんでください。' : `[ブロック ${selectedSlot + 1}] あきブロック`;
+      status.innerHTML = selectedSlot === -1 ? 'ブロックを選択してください。' : `[ブロック ${selectedSlot + 1}] 空きブロック`;
       btnCopy.disabled = true;
       btnDel.disabled = true;
     } else {
@@ -731,13 +729,13 @@
     const emptyIdx = slots.findIndex(s => s === null);
     if (emptyIdx === -1) {
       playUiBeep('cancel');
-      document.getElementById('mc-status').innerHTML = 'あきブロックがありません！';
+      document.getElementById('mc-status').innerHTML = '空きブロックがありません！';
       return;
     }
     playUiBeep('ok');
     slots[emptyIdx] = { ...slots[selectedSlot] };
     renderMc();
-    document.getElementById('mc-status').innerHTML = `ブロック ${emptyIdx + 1} にコピーしました。`;
+    document.getElementById('mc-status').innerHTML = `ブロック ${emptyIdx + 1} に複製しました。`;
   }
 
   function deleteSave() {
@@ -745,10 +743,9 @@
     playUiBeep('cancel');
     slots[selectedSlot] = null;
     renderMc();
-    document.getElementById('mc-status').innerHTML = 'データをさくじょしました。';
+    document.getElementById('mc-status').innerHTML = 'データを削除しました。';
   }
 
-  // === CDプレイヤー ===
   let cdPlaying = false, trackNum = 1, secCount = 0, cdTimer = null;
   const melodies = [
     [261.63, 329.63, 392.00, 523.25, 392.00, 329.63],
@@ -824,7 +821,6 @@
   }
   drawViz();
 
-  // === ディスク起動（黒PSロゴ -> 3Dワイヤーフレーム空間） ===
   let cubeSpeed = 0.025;
   function bootGameDisc() {
     playUiBeep('ok');
@@ -832,7 +828,6 @@
     ps.style.display = 'flex';
     setTimeout(() => { ps.style.opacity = '1'; }, 20);
 
-    // ディスク読み込み（シーク音）
     initAudio();
     [0, 0.35, 0.7].forEach(delay => {
       const osc = audioCtx.createOscillator();
