@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PS1 System Menu</title>
+<title>PlayStation BIOS</title>
 <style>
   * {
     box-sizing: border-box;
@@ -18,17 +18,19 @@
     height: 100%;
     background-color: #000;
     color: #fff;
-    font-family: "Courier New", Courier, monospace, sans-serif;
+    font-family: "MS Gothic", "Courier New", monospace, sans-serif;
     overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
   }
-  .scanlines {
+  .crt-overlay {
     position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
-    background-size: 100% 4px;
+    inset: 0;
+    background: 
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+      radial-gradient(circle, rgba(0,0,0,0) 65%, rgba(0,0,0,0.6) 100%);
+    background-size: 100% 3px, 100% 100%;
     pointer-events: none;
     z-index: 100;
   }
@@ -39,128 +41,186 @@
     max-height: 600px;
     position: relative;
     overflow: hidden;
+    background: #000;
     display: flex;
     flex-direction: column;
   }
-  #boot-screen {
+  #boot-sce {
     position: absolute;
     inset: 0;
-    background: #eaeaea;
-    color: #000;
+    background: #ececec;
+    color: #111;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 50;
-    transition: opacity 0.8s ease;
+    z-index: 60;
+    transition: opacity 0.6s ease;
+  }
+  .sce-diamond-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 35px;
   }
   .sce-diamond {
-    width: 110px;
-    height: 110px;
-    background: linear-gradient(135deg, #f39c12, #e74c3c);
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #f5a623 0%, #e04f16 50%, #c0392b 100%);
     transform: rotate(45deg);
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    margin-bottom: 35px;
-    animation: pulseLogo 2s infinite alternate;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+  .sce-diamond.booting {
+    animation: diamondMorph 2.4s ease-in-out forwards;
   }
   .sce-diamond-inner {
-    width: 65px;
-    height: 65px;
-    background: #eaeaea;
+    width: 56px;
+    height: 56px;
+    background: #ececec;
   }
-  .boot-text {
+  @keyframes diamondMorph {
+    0% { transform: rotate(45deg) scale(0.8); }
+    40% { transform: rotate(45deg) scale(1.1); }
+    100% { transform: rotate(45deg) scale(1); }
+  }
+  .sce-text {
+    font-family: "Times New Roman", serif;
     font-weight: bold;
-    letter-spacing: 2px;
+    font-size: 20px;
+    letter-spacing: 1.5px;
     text-align: center;
-    line-height: 1.5;
-    font-size: 18px;
+    line-height: 1.4;
     color: #222;
   }
-  .tap-hint {
-    margin-top: 30px;
-    font-size: 14px;
-    color: #555;
-    animation: blink 1s infinite;
+  .tap-start {
+    margin-top: 28px;
+    font-size: 13px;
+    color: #444;
+    border: 1px solid #888;
+    padding: 6px 14px;
+    border-radius: 4px;
+    animation: blink 1.1s infinite;
   }
-  @keyframes pulseLogo {
-    from { transform: rotate(45deg) scale(0.95); }
-    to { transform: rotate(45deg) scale(1.05); }
-  }
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
-  }
-  #main-menu {
-    flex: 1;
-    background: radial-gradient(circle at 30% 20%, #2b58b5 0%, #0b1942 75%, #050a1f 100%);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 20px;
-    position: relative;
-  }
-  #main-menu::before {
-    content: "";
+  #boot-ps {
     position: absolute;
     inset: 0;
-    background-image: 
-      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
+    background: #000;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 55;
+    opacity: 0;
+    transition: opacity 0.5s ease;
   }
-  .header-bar {
+  .ps-logo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: scale(0.95);
+    animation: psPop 1.8s ease forwards;
+  }
+  .ps-mark {
+    font-size: 64px;
+    font-weight: 900;
+    font-style: italic;
+    background: linear-gradient(90deg, #e74c3c 0%, #f1c40f 35%, #2ecc71 70%, #3498db 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 6px rgba(255,255,255,0.15));
+    line-height: 1;
+  }
+  .ps-title {
+    font-family: "Arial Black", sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+    color: #fff;
+  }
+  .ps-license {
+    margin-top: 36px;
+    font-size: 12px;
+    color: #ccc;
+    text-align: center;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+  }
+  @keyframes psPop {
+    0% { opacity: 0; transform: scale(0.85); }
+    30% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  #bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  #main-menu {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    z-index: 5;
+  }
+  .bios-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid rgba(255,255,255,0.3);
-    padding-bottom: 8px;
-    z-index: 2;
-  }
-  .header-title {
-    font-size: 18px;
-    font-weight: bold;
+    background: linear-gradient(90deg, rgba(10,30,80,0.85), rgba(30,80,180,0.4));
+    border-left: 5px solid #6ab0ff;
+    padding: 6px 12px;
     text-shadow: 2px 2px 0 #000;
+  }
+  .bios-title {
+    font-size: 17px;
+    font-weight: bold;
     letter-spacing: 1px;
   }
-  .menu-choices {
+  .menu-stage {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 25px;
-    flex: 1;
-    z-index: 2;
+    gap: 24px;
     flex-wrap: wrap;
   }
-  .ps1-card-btn {
-    width: 155px;
-    height: 175px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.4));
-    border: 3px solid #7fa4e8;
-    border-radius: 12px;
+  .bios-icon-card {
+    width: 150px;
+    height: 170px;
+    background: linear-gradient(180deg, rgba(60,120,230,0.35), rgba(10,25,65,0.75));
+    border: 2px solid #6ab0ff;
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.4);
     cursor: pointer;
-    box-shadow: 4px 6px 0 rgba(0,0,0,0.6);
-    transition: transform 0.1s, border-color 0.2s;
-    padding: 10px;
+    transition: transform 0.12s, border-color 0.15s;
+    position: relative;
   }
-  .ps1-card-btn:active {
-    transform: scale(1.06);
-    border-color: #ffde59;
-    background: linear-gradient(180deg, rgba(255,222,89,0.25), rgba(0,0,0,0.5));
+  .bios-icon-card:active {
+    transform: scale(1.07);
+    border-color: #ffe600;
+    box-shadow: 0 0 18px rgba(255,230,0,0.6);
   }
-  .icon-box {
-    font-size: 54px;
-    margin-bottom: 12px;
-    filter: drop-shadow(3px 3px 0 #000);
+  .card-art {
+    font-size: 52px;
+    margin-bottom: 10px;
+    filter: drop-shadow(3px 4px 0 #000);
   }
-  .btn-label {
+  .card-text {
     font-size: 15px;
     font-weight: bold;
     text-align: center;
@@ -169,337 +229,527 @@
   .sub-screen {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, #1e428a 0%, #09132e 100%);
-    z-index: 10;
+    background: radial-gradient(circle at 50% 30%, rgba(25,65,150,0.92), rgba(6,15,40,0.97));
+    z-index: 20;
     display: none;
     flex-direction: column;
-    padding: 18px;
+    padding: 16px;
   }
   .sub-screen.active { display: flex; }
+  .mc-body {
+    flex: 1;
+    display: flex;
+    gap: 12px;
+    margin: 12px 0;
+    align-items: center;
+  }
   .mc-grid {
+    flex: 3;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin: 15px 0;
-    flex: 1;
-    align-content: center;
+    gap: 6px;
   }
   .mc-slot {
     aspect-ratio: 1;
-    background: rgba(0, 0, 0, 0.45);
-    border: 2px solid #5c82cc;
-    border-radius: 6px;
+    background: rgba(0, 10, 30, 0.7);
+    border: 2px solid #4a7bd0;
+    border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 22px;
     cursor: pointer;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
   }
-  .mc-slot.active-slot {
-    border-color: #ffde59;
-    background: rgba(255, 222, 89, 0.2);
+  .mc-slot.selected {
+    border-color: #ffe600;
+    background: rgba(255, 230, 0, 0.22);
+    animation: slotPulse 0.8s infinite alternate;
   }
-  .mc-info-box {
-    background: rgba(0,0,0,0.6);
-    border: 2px solid #7fa4e8;
-    padding: 10px;
+  @keyframes slotPulse {
+    from { box-shadow: 0 0 4px #ffe600; }
+    to { box-shadow: 0 0 12px #ffe600; }
+  }
+  .mc-actions {
+    flex: 1.3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mc-cmd-btn {
+    background: linear-gradient(180deg, #2c5bb8, #163270);
+    border: 2px solid #8ab8ff;
+    color: #fff;
+    padding: 10px 6px;
+    font-size: 13px;
+    font-weight: bold;
     border-radius: 6px;
-    min-height: 58px;
-    font-size: 14px;
+    text-align: center;
+    cursor: pointer;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .mc-cmd-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .mc-cmd-btn:not(:disabled):active {
+    border-color: #ffe600;
+    transform: scale(0.96);
+  }
+  .mc-status-bar {
+    background: rgba(0, 0, 0, 0.75);
+    border: 2px solid #6ab0ff;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
+    min-height: 54px;
     line-height: 1.4;
   }
-  .cd-panel {
+  .cd-visualizer {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 15px;
+    position: relative;
+    gap: 14px;
   }
-  .cd-disc {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: conic-gradient(#333, #777, #222, #888, #333);
-    border: 4px solid #aaa;
+  #viz-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.75;
+  }
+  .cd-status-box {
+    z-index: 2;
+    background: rgba(0,0,0,0.65);
+    border: 2px solid #6ab0ff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .cd-btns {
+    z-index: 2;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 0 15px rgba(0,0,0,0.8);
+    gap: 10px;
   }
-  .cd-disc.spinning { animation: spin 2s linear infinite; }
-  .cd-hole {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #0b1942;
-    border: 2px solid #ccc;
-  }
-  @keyframes spin { 100% { transform: rotate(360deg); } }
-  .cd-controls { display: flex; gap: 12px; }
   .cd-btn {
-    background: #234791;
-    border: 2px solid #9ab8f5;
+    background: linear-gradient(180deg, #3264c8, #183578);
+    border: 2px solid #9ec4ff;
     color: #fff;
-    padding: 10px 16px;
-    font-size: 16px;
-    font-weight: bold;
+    padding: 10px 15px;
     border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
-    box-shadow: 2px 3px 0 #000;
+    box-shadow: 0 3px 0 #000;
   }
   .cd-btn:active { transform: translateY(2px); }
-  .footer-guide {
+  .pad-guide {
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #4a7bd0;
+    padding: 7px 14px;
     border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.2);
-    font-size: 13px;
-    z-index: 2;
-  }
-  .btn-circle { color: #ff6b6b; font-weight: bold; }
-  .btn-cross { color: #6bc5ff; font-weight: bold; }
-  .back-btn {
-    background: #333;
-    border: 1px solid #888;
-    color: #fff;
-    padding: 4px 12px;
-    border-radius: 4px;
-    cursor: pointer;
     font-size: 13px;
   }
+  .mark-o { color: #ff5e5e; font-weight: bold; }
+  .mark-x { color: #5ec2ff; font-weight: bold; }
+  .mark-t { color: #5eff8f; font-weight: bold; }
 </style>
 </head>
 <body>
-<div class="scanlines"></div>
+<div class="crt-overlay"></div>
 
 <div id="screen">
-  <div id="boot-screen" onclick="startConsole()">
-    <div class="sce-diamond"><div class="sce-diamond-inner"></div></div>
-    <div class="boot-text">Sony Computer<br>Entertainment</div>
-    <div class="tap-hint">[ 画面をタップして起動 ]</div>
+  <div id="boot-sce" onclick="triggerBootSequence()">
+    <div class="sce-diamond-wrap">
+      <div class="sce-diamond" id="sce-diamond">
+        <div class="sce-diamond-inner"></div>
+      </div>
+    </div>
+    <div class="sce-text">Sony Computer<br>Entertainment</div>
+    <div class="tap-start" id="tap-start-label">▶ タップして電源ON</div>
   </div>
 
+  <div id="boot-ps">
+    <div class="ps-logo-box">
+      <div class="ps-mark">PS</div>
+      <div class="ps-title">PlayStation</div>
+    </div>
+    <div class="ps-license">Licensed by<br>Sony Computer Entertainment Inc.</div>
+  </div>
+
+  <canvas id="bg-canvas"></canvas>
   <div id="main-menu">
-    <div class="header-bar">
-      <div class="header-title">MAIN MENU</div>
-      <div style="font-size:14px;">1994/12/03</div>
+    <div class="bios-header">
+      <div class="bios-title">MAIN MENU</div>
+      <div style="font-size:12px; color:#b8d4ff;">SCPH-7000 BIOS</div>
     </div>
 
-    <div class="menu-choices">
-      <div class="ps1-card-btn" onclick="openSub('mc-screen')">
-        <div class="icon-box">💾</div>
-        <div class="btn-label">メモリーカード<br><span style="font-size:11px;color:#ccc;">MEMORY CARD</span></div>
+    <div class="menu-stage">
+      <div class="bios-icon-card" onclick="openSub('mc-screen')">
+        <div class="card-art">💾</div>
+        <div class="card-text">メモリーカード</div>
       </div>
-
-      <div class="ps1-card-btn" onclick="openSub('cd-screen')">
-        <div class="icon-box">💿</div>
-        <div class="btn-label">CDプレイヤー<br><span style="font-size:11px;color:#ccc;">CD PLAYER</span></div>
+      <div class="bios-icon-card" onclick="openSub('cd-screen')">
+        <div class="card-art">💿</div>
+        <div class="card-text">CDプレイヤー</div>
       </div>
     </div>
 
-    <div class="footer-guide">
-      <span><span class="btn-circle">〇</span> 決定 (タップ)</span>
-      <span onclick="replayBoot()" style="cursor:pointer; text-decoration:underline;">再起動</span>
+    <div class="pad-guide">
+      <span><span class="mark-o">〇</span> けってい</span>
+      <span onclick="resetSystem()" style="cursor:pointer; color:#ffe600;">[ リセット ]</span>
     </div>
   </div>
 
   <div id="mc-screen" class="sub-screen">
-    <div class="header-bar">
-      <div class="header-title">MEMORY CARD (SLOT 1)</div>
-      <button class="back-btn" onclick="closeSub()"><span class="btn-cross">×</span> もどる</button>
+    <div class="bios-header">
+      <div class="bios-title">メモリーカード (SLOT 1)</div>
+      <div style="font-size:12px;" id="free-blocks">のこり 9 ブロック</div>
     </div>
-    <div class="mc-grid" id="mc-grid"></div>
-    <div class="mc-info-box" id="mc-info">
-      ブロックをタップするとセーブデータを確認できます。（全15ブロック）
+    <div class="mc-body">
+      <div class="mc-grid" id="mc-grid"></div>
+      <div class="mc-actions">
+        <button class="mc-cmd-btn" id="btn-copy" onclick="copySave()" disabled>コピー</button>
+        <button class="mc-cmd-btn" id="btn-del" onclick="deleteSave()" disabled>さくじょ</button>
+      </div>
+    </div>
+    <div class="mc-status-bar" id="mc-status">ブロックをえらんでください。</div>
+    <div class="pad-guide" style="margin-top:10px;">
+      <span><span class="mark-o">〇</span> せんたく</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
     </div>
   </div>
 
   <div id="cd-screen" class="sub-screen">
-    <div class="header-bar">
-      <div class="header-title">CD PLAYER</div>
-      <button class="back-btn" onclick="closeSub()"><span class="btn-cross">×</span> もどる</button>
+    <div class="bios-header">
+      <div class="bios-title">CD PLAYER</div>
+      <div style="font-size:12px;">STEREO SOUND</div>
     </div>
-
-    <div class="cd-panel">
-      <div class="cd-disc" id="cd-disc"><div class="cd-hole"></div></div>
-      <div id="track-display" style="font-size:18px; font-weight:bold;">TRACK 01 - STOP</div>
-      <div class="cd-controls">
-        <button class="cd-btn" onclick="prevTrack()">⏮</button>
-        <button class="cd-btn" onclick="togglePlay()">▶ 再生</button>
-        <button class="cd-btn" onclick="stopCd()">■ 停止</button>
-        <button class="cd-btn" onclick="nextTrack()">⏭</button>
+    <div class="cd-visualizer">
+      <canvas id="viz-canvas"></canvas>
+      <div class="cd-status-box">
+        <div id="cd-track" style="font-size:20px; font-weight:bold; color:#ffe600;">TRACK 01</div>
+        <div id="cd-time" style="font-size:15px; margin-top:4px;">00:00 - STOP</div>
+      </div>
+      <div class="cd-btns">
+        <button class="cd-btn" onclick="changeTrack(-1)">⏮</button>
+        <button class="cd-btn" onclick="playCd()">▶</button>
+        <button class="cd-btn" onclick="stopCd()">■</button>
+        <button class="cd-btn" onclick="changeTrack(1)">⏭</button>
       </div>
     </div>
-
-    <div class="footer-guide">
-      <span>Web Audio シンセ音源内蔵</span>
+    <div class="pad-guide">
+      <span><span class="mark-t">△</span> ビジュアライザー連動</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
     </div>
   </div>
 </div>
-
 <script>
   let audioCtx = null;
+  let isBooting = false;
 
   function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
-  function playBootSound() {
+  function playAuthenticBootSound() {
     initAudio();
-    const freqs = [130.81, 196.00, 261.63, 329.63, 392.00, 523.25];
-    freqs.forEach((f, i) => {
+    const now = audioCtx.currentTime;
+    const baseChord = [98.00, 146.83, 196.00, 246.94, 293.66, 392.00];
+    baseChord.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = i % 2 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(f, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 0.4 + i * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.065, now + 0.5 + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 2.9);
+      osc.start(now);
+      osc.stop(now + 3.3);
+    });
+
+    const sparkle = [587.33, 880.00, 1174.66, 1760.00, 1318.51, 1760.00];
+    sparkle.forEach((freq, idx) => {
+      const start = now + 2.4 + idx * 0.14;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.055, start + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 1.5);
     });
   }
 
-  function playBeep(type = 'select') {
+  function playUiBeep(type) {
     initAudio();
+    const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
-    if (type === 'select') {
-      osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-      osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.06);
+    if (type === 'ok') {
+      osc.frequency.setValueAtTime(740, now);
+      osc.frequency.setValueAtTime(1108, now + 0.05);
+    } else if (type === 'cancel') {
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.setValueAtTime(340, now + 0.06);
     } else {
-      osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-      osc.frequency.setValueAtTime(330, audioCtx.currentTime + 0.06);
+      osc.frequency.setValueAtTime(620, now);
     }
-    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.16);
+    osc.start(now);
+    osc.stop(now + 0.15);
   }
 
-  function startConsole() {
-    playBootSound();
-    const boot = document.getElementById('boot-screen');
-    boot.style.opacity = '0';
-    setTimeout(() => { boot.style.display = 'none'; }, 800);
+  function triggerBootSequence() {
+    if (isBooting) return;
+    isBooting = true;
+    document.getElementById('tap-start-label').style.visibility = 'hidden';
+    document.getElementById('sce-diamond').classList.add('booting');
+    playAuthenticBootSound();
+
+    const sce = document.getElementById('boot-sce');
+    const ps = document.getElementById('boot-ps');
+
+    setTimeout(() => {
+      sce.style.opacity = '0';
+      setTimeout(() => {
+        sce.style.display = 'none';
+        ps.style.display = 'flex';
+        setTimeout(() => { ps.style.opacity = '1'; }, 30);
+      }, 550);
+    }, 2200);
+
+    setTimeout(() => {
+      ps.style.opacity = '0';
+      setTimeout(() => {
+        ps.style.display = 'none';
+        isBooting = false;
+      }, 500);
+    }, 4600);
   }
 
-  function replayBoot() {
+  function resetSystem() {
     stopCd();
-    const boot = document.getElementById('boot-screen');
-    boot.style.display = 'flex';
-    setTimeout(() => { boot.style.opacity = '1'; }, 10);
+    closeSub();
+    const sce = document.getElementById('boot-sce');
+    const ps = document.getElementById('boot-ps');
+    document.getElementById('sce-diamond').classList.remove('booting');
+    document.getElementById('tap-start-label').style.visibility = 'visible';
+    ps.style.display = 'none';
+    ps.style.opacity = '0';
+    sce.style.display = 'flex';
+    sce.style.opacity = '1';
   }
 
   function openSub(id) {
-    playBeep('select');
+    playUiBeep('ok');
     document.getElementById(id).classList.add('active');
+    if (id === 'mc-screen') renderMc();
   }
 
   function closeSub() {
-    playBeep('back');
+    playUiBeep('cancel');
     stopCd();
     document.querySelectorAll('.sub-screen').forEach(el => el.classList.remove('active'));
   }
 
-  const saveData = [
-    { icon: '⚔️', title: 'RPGファンタジー VII', detail: 'プレイ時間 42:18 / ミッドガル脱出 (1ブロック)' },
-    { icon: '🏎️', title: 'グラン・レーサー', detail: 'ライセンスA級取得 / 資金 125,000 Cr (1ブロック)' },
-    { icon: '🧟', title: 'バイオ・マンション', detail: 'ジル編 洋館1F セーフルーム (1ブロック)' },
-    { icon: '🦖', title: 'ポケット育成モンスター', detail: '大会ランクB / 育成記録データ (1ブロック)' },
-    { icon: '⚽', title: 'ウイニング・サッカー', detail: 'マスターリーグ 第3節 保存データ (1ブロック)' },
-    { icon: '🎵', title: 'リズム・ラッパー', detail: 'STAGE 4 クリア済み (1ブロック)' }
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const polys = Array.from({ length: 14 }, () => ({
+    x: Math.random(), y: Math.random(), size: 25 + Math.random() * 55,
+    angle: Math.random() * Math.PI * 2, speed: (Math.random() - 0.5) * 0.015,
+    vy: -0.0006 - Math.random() * 0.001, alpha: 0.08 + Math.random() * 0.16
+  }));
+
+  function drawBg() {
+    bgCanvas.width = bgCanvas.clientWidth;
+    bgCanvas.height = bgCanvas.clientHeight;
+    const w = bgCanvas.width, h = bgCanvas.height;
+    const grad = bgCtx.createRadialGradient(w * 0.3, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.8);
+    grad.addColorStop(0, '#2759bd');
+    grad.addColorStop(0.6, '#0d2259');
+    grad.addColorStop(1, '#040b24');
+    bgCtx.fillStyle = grad;
+    bgCtx.fillRect(0, 0, w, h);
+
+    polys.forEach(p => {
+      p.angle += p.speed;
+      p.y += p.vy;
+      if (p.y < -0.15) p.y = 1.15;
+      bgCtx.save();
+      bgCtx.translate(p.x * w, p.y * h);
+      bgCtx.rotate(p.angle);
+      bgCtx.fillStyle = `rgba(110, 180, 255, ${p.alpha})`;
+      bgCtx.strokeStyle = `rgba(170, 220, 255, ${p.alpha * 1.4})`;
+      bgCtx.lineWidth = 1.5;
+      bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
+      bgCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
+      bgCtx.restore();
+    });
+    requestAnimationFrame(drawBg);
+  }
+  drawBg();
+  let slots = [
+    { icon: '⚔️', name: 'ファイナル・ファンタジーVII', info: 'セーブ01 / ミッドガル (1ブロック)' },
+    { icon: '🏎️', name: 'グランツーリスモ', info: 'ガレージデータ / A級 (1ブロック)' },
+    { icon: '🧟', name: 'バイオハザード', info: 'クリス編 ようかん1F (1ブロック)' },
+    { icon: '📦', name: 'メタルギア・ソリッド', info: 'シャドー・モセス島 (1ブロック)' },
+    { icon: '🥁', name: 'パラッパラッパー', info: 'STAGE 3 クリア (1ブロック)' },
+    { icon: '⚽', name: 'ウイニングイレブン', info: 'リーグデータ (1ブロック)' },
+    null, null, null, null, null, null, null, null, null
   ];
+  let selectedSlot = -1;
 
-  const mcGrid = document.getElementById('mc-grid');
-  for (let i = 0; i < 15; i++) {
-    const slot = document.createElement('div');
-    slot.className = 'mc-slot';
-    const data = saveData[i];
-    slot.innerHTML = data ? data.icon : '<span style="font-size:12px;color:#7fa4e8;">空き</span>';
+  function renderMc() {
+    const grid = document.getElementById('mc-grid');
+    grid.innerHTML = '';
+    const freeCount = slots.filter(s => s === null).length;
+    document.getElementById('free-blocks').textContent = `のこり ${freeCount} ブロック`;
 
-    slot.onclick = () => {
-      playBeep('select');
-      document.querySelectorAll('.mc-slot').forEach(s => s.classList.remove('active-slot'));
-      slot.classList.add('active-slot');
-      const infoBox = document.getElementById('mc-info');
-      if (data) {
-        infoBox.innerHTML = `<strong>[ブロック ${i + 1}] ${data.title}</strong><br>${data.detail}`;
-      } else {
-        infoBox.innerHTML = `[ブロック ${i + 1}] 空きブロック（セーブデータはありません）`;
-      }
-    };
-    mcGrid.appendChild(slot);
+    slots.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'mc-slot' + (idx === selectedSlot ? ' selected' : '');
+      div.innerHTML = item ? item.icon : '<span style="font-size:10px;color:#3d66b3;">・</span>';
+      div.onclick = () => {
+        playUiBeep('move');
+        selectedSlot = idx;
+        renderMc();
+      };
+      grid.appendChild(div);
+    });
+    updateMcInfo();
   }
 
-  let isPlaying = false;
-  let track = 1;
-  let melodyTimer = null;
-  const tracks = [
+  function updateMcInfo() {
+    const status = document.getElementById('mc-status');
+    const btnCopy = document.getElementById('btn-copy');
+    const btnDel = document.getElementById('btn-del');
+    if (selectedSlot === -1 || !slots[selectedSlot]) {
+      status.innerHTML = selectedSlot === -1 ? 'ブロックをえらんでください。' : `[ブロック ${selectedSlot + 1}] あきブロック`;
+      btnCopy.disabled = true;
+      btnDel.disabled = true;
+    } else {
+      const item = slots[selectedSlot];
+      status.innerHTML = `<strong>${item.name}</strong><br>${item.info}`;
+      btnCopy.disabled = false;
+      btnDel.disabled = false;
+    }
+  }
+
+  function copySave() {
+    if (selectedSlot === -1 || !slots[selectedSlot]) return;
+    const emptyIdx = slots.findIndex(s => s === null);
+    if (emptyIdx === -1) {
+      playUiBeep('cancel');
+      document.getElementById('mc-status').innerHTML = 'あきブロックがありません！';
+      return;
+    }
+    playUiBeep('ok');
+    slots[emptyIdx] = { ...slots[selectedSlot] };
+    renderMc();
+    document.getElementById('mc-status').innerHTML = `ブロック ${emptyIdx + 1} にコピーしました。`;
+  }
+
+  function deleteSave() {
+    if (selectedSlot === -1 || !slots[selectedSlot]) return;
+    playUiBeep('cancel');
+    slots[selectedSlot] = null;
+    renderMc();
+    document.getElementById('mc-status').innerHTML = 'データをさくじょしました。';
+  }
+
+  let cdPlaying = false, trackNum = 1, secCount = 0, cdTimer = null;
+  const melodies = [
     [261.63, 329.63, 392.00, 523.25, 392.00, 329.63],
-    [220.00, 261.63, 329.63, 440.00, 329.63, 261.63],
-    [196.00, 246.94, 293.66, 392.00, 493.88, 392.00]
+    [293.66, 349.23, 440.00, 587.33, 440.00, 349.23],
+    [220.00, 261.63, 329.63, 440.00, 493.88, 523.25]
   ];
 
-  function togglePlay() {
+  function playCd() {
     initAudio();
-    if (isPlaying) return;
-    isPlaying = true;
-    document.getElementById('cd-disc').classList.add('spinning');
-    updateTrackText('PLAYING');
+    if (cdPlaying) return;
+    cdPlaying = true;
     let step = 0;
-    melodyTimer = setInterval(() => {
-      const notes = tracks[(track - 1) % tracks.length];
+    cdTimer = setInterval(() => {
+      if (step % 3 === 0) {
+        secCount++;
+        const m = String(Math.floor(secCount / 60)).padStart(2, '0');
+        const s = String(secCount % 60).padStart(2, '0');
+        document.getElementById('cd-time').textContent = `${m}:${s} - PLAY`;
+      }
+      const notes = melodies[(trackNum - 1) % melodies.length];
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.26);
+      osc.stop(audioCtx.currentTime + 0.3);
       step++;
-    }, 300);
+    }, 320);
   }
 
   function stopCd() {
-    isPlaying = false;
-    clearInterval(melodyTimer);
-    document.getElementById('cd-disc').classList.remove('spinning');
-    updateTrackText('STOP');
+    cdPlaying = false;
+    clearInterval(cdTimer);
+    secCount = 0;
+    document.getElementById('cd-time').textContent = '00:00 - STOP';
   }
 
-  function nextTrack() {
-    playBeep('select');
-    track = track >= 3 ? 1 : track + 1;
-    updateTrackText(isPlaying ? 'PLAYING' : 'STOP');
+  function changeTrack(dir) {
+    playUiBeep('move');
+    trackNum += dir;
+    if (trackNum > 3) trackNum = 1;
+    if (trackNum < 1) trackNum = 3;
+    secCount = 0;
+    document.getElementById('cd-track').textContent = `TRACK 0${trackNum}`;
+    if (!cdPlaying) document.getElementById('cd-time').textContent = '00:00 - STOP';
   }
 
-  function prevTrack() {
-    playBeep('select');
-    track = track <= 1 ? 3 : track - 1;
-    updateTrackText(isPlaying ? 'PLAYING' : 'STOP');
+  const vizCanvas = document.getElementById('viz-canvas');
+  const vizCtx = vizCanvas.getContext('2d');
+  let vizTick = 0;
+  function drawViz() {
+    vizCanvas.width = vizCanvas.clientWidth;
+    vizCanvas.height = vizCanvas.clientHeight;
+    vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+    if (cdPlaying) {
+      vizTick += 0.05;
+      const cx = vizCanvas.width / 2, cy = vizCanvas.height / 2;
+      for (let i = 0; i < 12; i++) {
+        const ang = vizTick + (i * Math.PI * 2) / 12;
+        const rad = 55 + Math.sin(vizTick * 2 + i) * 35;
+        const x = cx + Math.cos(ang) * rad * 1.4, y = cy + Math.sin(ang) * rad;
+        vizCtx.beginPath();
+        vizCtx.arc(x, y, 8 + Math.cos(vizTick + i) * 4, 0, Math.PI * 2);
+        vizCtx.fillStyle = `hsla(${(i * 30 + vizTick * 40) % 360}, 90%, 60%, 0.85)`;
+        vizCtx.fill();
+      }
+    }
+    requestAnimationFrame(drawViz);
   }
-
-  function updateTrackText(status) {
-    document.getElementById('track-display').textContent = `TRACK 0${track} - ${status}`;
-  }
+  drawViz();
 </script>
 </body>
 </html>
