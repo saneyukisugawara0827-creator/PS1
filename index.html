@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PlayStation System BIOS</title>
+<title>PS3 XMB System</title>
 <style>
   * {
     box-sizing: border-box;
@@ -16,892 +16,515 @@
     padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #000;
+    background: #000;
     color: #fff;
-    font-family: "MS Gothic", "Courier New", monospace, sans-serif;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
     overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
   }
-  .crt-overlay {
+  #wave-canvas {
     position: fixed;
-    inset: 0;
-    background: 
-      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
-      radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.65) 100%);
-    background-size: 100% 3px, 100% 100%;
-    pointer-events: none;
-    z-index: 100;
-  }
-  #screen {
-    width: 100%;
-    height: 100%;
-    max-width: 800px;
-    max-height: 600px;
-    position: relative;
-    overflow: hidden;
-    background: #000;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* === 1. 起動画面（SCEひし形合体アニメーション） === */
-  #boot-sce {
-    position: absolute;
-    inset: 0;
-    background: #ededed;
-    color: #111;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 60;
-    transition: opacity 0.6s ease;
-  }
-  .sce-stage {
-    position: relative;
-    width: 130px;
-    height: 130px;
-    margin-bottom: 30px;
-  }
-  .tri-top, .tri-bottom {
-    position: absolute;
-    inset: 0;
-    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .tri-top {
-    background: linear-gradient(135deg, #f39c12, #d35400);
-    clip-path: polygon(50% 0%, 100% 50%, 50% 50%, 0% 50%);
-    transform: translateY(-45px) scale(0.7);
-  }
-  .tri-bottom {
-    background: linear-gradient(135deg, #e67e22, #c0392b);
-    clip-path: polygon(0% 50%, 100% 50%, 50% 100%);
-    transform: translateY(45px) scale(0.7);
-  }
-  .tri-inner {
-    position: absolute;
-    inset: 28px;
-    background: #ededed;
-    transform: rotate(45deg) scale(0);
-    transition: transform 1.4s ease 0.5s;
-  }
-  #boot-sce.booting .tri-top,
-  #boot-sce.booting .tri-bottom {
-    transform: translateY(0) scale(1);
-  }
-  #boot-sce.booting .tri-inner {
-    transform: rotate(45deg) scale(1);
-  }
-  .sce-text {
-    font-family: "Times New Roman", serif;
-    font-weight: bold;
-    font-size: 21px;
-    letter-spacing: 1.5px;
-    text-align: center;
-    line-height: 1.35;
-    color: #1a1a1a;
-  }
-  .tap-start {
-    margin-top: 26px;
-    font-size: 13px;
-    color: #333;
-    border: 1px solid #777;
-    background: rgba(255,255,255,0.6);
-    padding: 6px 14px;
-    border-radius: 4px;
-    animation: blink 1s infinite;
-  }
-
-  /* === 2. 黒いPSロゴ画面 === */
-  #boot-ps {
-    position: absolute;
-    inset: 0;
-    background: #000;
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 55;
-    opacity: 0;
-    transition: opacity 0.45s ease;
-  }
-  .ps-mark {
-    font-size: 68px;
-    font-weight: 900;
-    font-style: italic;
-    background: linear-gradient(90deg, #e74c3c 0%, #f1c40f 35%, #2ecc71 70%, #3498db 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1;
-  }
-  .ps-title {
-    font-family: "Arial Black", sans-serif;
-    font-size: 28px;
-    letter-spacing: 2px;
-    margin-top: 6px;
-    color: #fff;
-  }
-  .ps-license {
-    margin-top: 34px;
-    font-size: 12px;
-    color: #ccc;
-    text-align: center;
-    line-height: 1.6;
-  }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-
-  /* === 3. メインメニュー === */
-  #bg-canvas {
-    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 1;
   }
-  #main-menu {
-    position: relative;
-    flex: 1;
+
+  /* 起動画面 */
+  #ps3-boot {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #1a1f2e 0%, #000 100%);
+    z-index: 50;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 16px;
-    z-index: 5;
-  }
-  .bios-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(0, 15, 45, 0.78);
-    border-left: 5px solid #6ab0ff;
-    padding: 6px 12px;
-    text-shadow: 2px 2px 0 #000;
-  }
-  .theme-btn {
-    background: rgba(255,255,255,0.18);
-    border: 1px solid #fff;
-    color: #fff;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  .menu-stage {
-    flex: 1;
-    display: flex;
     justify-content: center;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    transition: opacity 1s ease;
   }
-  .bios-icon-card {
-    width: 135px;
-    height: 155px;
-    background: linear-gradient(180deg, rgba(60,120,230,0.42), rgba(10,25,65,0.82));
-    border: 2px solid #7ab8ff;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.7);
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .bios-icon-card:active {
-    transform: scale(1.06);
-    border-color: #ffe600;
-  }
-  .card-art {
+  .ps3-logo {
     font-size: 46px;
-    margin-bottom: 8px;
-    filter: drop-shadow(2px 3px 0 #000);
-  }
-  .card-text {
-    font-size: 14px;
-    font-weight: bold;
-    text-shadow: 2px 2px 0 #000;
-  }
-  /* === サブ画面共通 === */
-  .sub-screen {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 30%, rgba(25,65,150,0.94), rgba(6,15,40,0.98));
-    z-index: 20;
-    display: none;
-    flex-direction: column;
-    padding: 15px;
-  }
-  .sub-screen.active { display: flex; }
-
-  /* メモリーカード */
-  .mc-body {
-    flex: 1;
-    display: flex;
-    gap: 10px;
-    margin: 10px 0;
-    align-items: center;
-  }
-  .mc-grid {
-    flex: 3;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-  .mc-slot {
-    aspect-ratio: 1;
-    background: rgba(0, 10, 30, 0.75);
-    border: 2px solid #4a7bd0;
-    border-radius: 4px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    padding: 3px;
-  }
-  .mc-slot.selected {
-    border-color: #ffe600;
-    background: rgba(255, 230, 0, 0.25);
-    box-shadow: 0 0 10px #ffe600;
-  }
-  .mc-slot canvas {
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-  }
-  .mc-actions {
-    flex: 1.2;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .mc-cmd-btn {
-    background: linear-gradient(180deg, #2c5bb8, #163270);
-    border: 2px solid #8ab8ff;
+    font-weight: 300;
+    letter-spacing: 6px;
     color: #fff;
-    padding: 10px 4px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.6);
+    opacity: 0;
+    transform: scale(0.95);
+    transition: all 1.5s ease;
+  }
+  #ps3-boot.booting .ps3-logo {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .boot-hint {
+    margin-top: 30px;
     font-size: 13px;
-    font-weight: bold;
-    border-radius: 6px;
-    cursor: pointer;
+    color: #aaa;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 16px;
+    border-radius: 20px;
+    animation: pulse 1.5s infinite;
   }
-  .mc-cmd-btn:disabled { opacity: 0.35; cursor: default; }
-  .mc-status-bar {
-    background: rgba(0, 0, 0, 0.8);
-    border: 2px solid #6ab0ff;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 12px;
-    min-height: 50px;
-    line-height: 1.4;
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* 右上ステータスバー（時計・電池・情報） */
+  .top-status {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    backdrop-filter: blur(4px);
   }
 
-  /* CDプレイヤー */
-  .cd-visualizer {
-    flex: 1;
+  /* XMB メインエリア */
+  #xmb-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  /* 横軸カテゴリーバー */
+  .xmb-categories {
+    display: flex;
     align-items: center;
-    position: relative;
-    gap: 12px;
+    padding-left: 18%;
+    gap: 34px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  #viz-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  .cat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 72px;
+    opacity: 0.45;
+    transform: scale(0.82);
+    transition: all 0.25s ease;
+    cursor: pointer;
   }
-  .cd-status-box {
-    z-index: 2;
-    background: rgba(0,0,0,0.7);
-    border: 2px solid #6ab0ff;
-    padding: 10px 22px;
+  .cat-item.active {
+    opacity: 1;
+    transform: scale(1.15);
+    text-shadow: 0 0 12px rgba(255,255,255,0.9);
+  }
+  .cat-icon {
+    font-size: 38px;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+  }
+  .cat-label {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  /* 縦軸サブメニューリスト */
+  .xmb-items {
+    margin-top: 22px;
+    padding-left: 20%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 220px;
+  }
+  .sub-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px;
     border-radius: 8px;
-    text-align: center;
+    opacity: 0.6;
+    transform: translateX(0);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    max-width: 340px;
   }
-  .cd-btns { z-index: 2; display: flex; gap: 10px; }
-  .cd-btn {
-    background: linear-gradient(180deg, #3264c8, #183578);
-    border: 2px solid #9ec4ff;
-    color: #fff;
-    padding: 9px 14px;
-    border-radius: 6px;
+  .sub-item.active {
+    opacity: 1;
+    background: linear-gradient(90deg, rgba(255,255,255,0.22), rgba(255,255,255,0));
+    transform: translateX(8px);
+    box-shadow: -3px 0 0 #fff;
+  }
+  .sub-icon {
+    font-size: 26px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+  }
+  .sub-text-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .sub-title {
     font-size: 15px;
     font-weight: bold;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .sub-desc {
+    font-size: 11px;
+    color: #ddd;
+    margin-top: 2px;
+  }
+
+  /* ポップアップ情報ウィンドウ */
+  #modal-box {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 30;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  #modal-box.show { display: flex; }
+  .modal-card {
+    background: rgba(25, 32, 48, 0.92);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 12px;
+    padding: 22px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .modal-btn {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid #fff;
+    color: #fff;
+    padding: 8px 24px;
+    border-radius: 20px;
+    font-size: 13px;
     cursor: pointer;
   }
 
-  /* ディスク起動（3Dワイヤーフレーム空間） */
-  #disc-screen {
-    background: #000;
-    z-index: 30;
-  }
-  #game-canvas {
-    flex: 1;
-    width: 100%;
-    background: #000;
-    border: 1px solid #333;
-    margin: 8px 0;
-  }
-
-  /* ガイドバー */
-  .pad-guide {
+  /* 下部操作ガイド */
+  .bottom-bar {
+    position: fixed;
+    bottom: 14px;
+    left: 20px;
+    right: 20px;
+    z-index: 10;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.8);
-    border: 1px solid #4a7bd0;
-    padding: 7px 12px;
-    border-radius: 6px;
     font-size: 12px;
+    color: #ddd;
+    text-shadow: 0 1px 3px #000;
   }
-  .mark-o { color: #ff5e5e; font-weight: bold; }
-  .mark-x { color: #5ec2ff; font-weight: bold; }
 </style>
 </head>
 <body>
-<div class="crt-overlay"></div>
+<canvas id="wave-canvas"></canvas>
 
-<div id="screen">
-  <!-- 1. SCE起動画面 -->
-  <div id="boot-sce" onclick="triggerBootSequence()">
-    <div class="sce-stage">
-      <div class="tri-top"></div>
-      <div class="tri-bottom"></div>
-      <div class="tri-inner"></div>
-    </div>
-    <div class="sce-text">Sony Computer<br>Entertainment</div>
-    <div class="tap-start" id="tap-start-label">▶ 画面タップで電源投入</div>
-  </div>
+<!-- 起動画面 -->
+<div id="ps3-boot" onclick="startPs3()">
+  <div class="ps3-logo">PS3</div>
+  <div class="boot-hint" id="boot-hint">画面タップで起動</div>
+</div>
 
-  <!-- 2. 黒PSロゴ画面 -->
-  <div id="boot-ps">
-    <div class="ps-mark">PS</div>
-    <div class="ps-title">PlayStation</div>
-    <div class="ps-license">Licensed by<br>Sony Computer Entertainment Inc.</div>
-  </div>
+<!-- 右上時計・ステータス -->
+<div class="top-status">
+  <span id="clock-text">12/19 09:40</span>
+  <span>🔋 100%</span>
+</div>
 
-  <!-- 3. メインメニュー -->
-  <canvas id="bg-canvas"></canvas>
-  <div id="main-menu">
-    <div class="bios-header">
-      <div style="font-weight:bold; font-size:15px;">MAIN MENU</div>
-      <button class="theme-btn" id="theme-toggle" onclick="toggleBiosTheme()">後期型(青) ⇄ 前期型(灰)</button>
-    </div>
+<!-- XMB クロスメディアバー本体 -->
+<div id="xmb-container">
+  <div class="xmb-categories" id="cat-bar"></div>
+  <div class="xmb-items" id="sub-list"></div>
+</div>
 
-    <div class="menu-stage">
-      <div class="bios-icon-card" onclick="openSub('mc-screen')">
-        <div class="card-art">💾</div>
-        <div class="card-text">メモリーカード</div>
-      </div>
-      <div class="bios-icon-card" onclick="openSub('cd-screen')">
-        <div class="card-art">💿</div>
-        <div class="card-text">CDプレイヤー</div>
-      </div>
-      <div class="bios-icon-card" onclick="bootGameDisc()">
-        <div class="card-art">⚫</div>
-        <div class="card-text">ディスク起動</div>
-      </div>
-    </div>
-
-    <div class="pad-guide">
-      <span><span class="mark-o">〇</span> 決定</span>
-      <span onclick="resetSystem()" style="cursor:pointer; color:#ffe600;">[ 再起動 ]</span>
-    </div>
-  </div>
-
-  <!-- 4. メモリーカード画面 -->
-  <div id="mc-screen" class="sub-screen">
-    <div class="bios-header">
-      <div style="font-weight:bold;">メモリーカード (SLOT 1)</div>
-      <div style="font-size:12px;" id="free-blocks">空き容量 9 ブロック</div>
-    </div>
-    <div class="mc-body">
-      <div class="mc-grid" id="mc-grid"></div>
-      <div class="mc-actions">
-        <button class="mc-cmd-btn" id="btn-copy" onclick="copySave()" disabled>複製</button>
-        <button class="mc-cmd-btn" id="btn-del" onclick="deleteSave()" disabled>削除</button>
-      </div>
-    </div>
-    <div class="mc-status-bar" id="mc-status">ブロックを選択してください。</div>
-    <div class="pad-guide" style="margin-top:8px;">
-      <span><span class="mark-o">〇</span> 選択</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> 戻る</span>
-    </div>
-  </div>
-
-  <!-- 5. CDプレイヤー画面 -->
-  <div id="cd-screen" class="sub-screen">
-    <div class="bios-header">
-      <div style="font-weight:bold;">CD PLAYER</div>
-      <div style="font-size:12px;">STEREO SOUND</div>
-    </div>
-    <div class="cd-visualizer">
-      <canvas id="viz-canvas"></canvas>
-      <div class="cd-status-box">
-        <div id="cd-track" style="font-size:19px; font-weight:bold; color:#ffe600;">TRACK 01</div>
-        <div id="cd-time" style="font-size:14px; margin-top:4px;">00:00 - STOP</div>
-      </div>
-      <div class="cd-btns">
-        <button class="cd-btn" onclick="changeTrack(-1)">⏮</button>
-        <button class="cd-btn" onclick="playCd()">▶</button>
-        <button class="cd-btn" onclick="stopCd()">■</button>
-        <button class="cd-btn" onclick="changeTrack(1)">⏭</button>
-      </div>
-    </div>
-    <div class="pad-guide">
-      <span><span class="mark-o">〇</span> 再生</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> 戻る</span>
-    </div>
-  </div>
-
-  <!-- 6. ディスク起動（3Dテスト空間） -->
-  <div id="disc-screen" class="sub-screen">
-    <div class="bios-header">
-      <div style="font-weight:bold; color:#0f0;">PS-EXE: 3D POLYGON TEST</div>
-      <div style="font-size:11px;">TAP TO SPIN</div>
-    </div>
-    <canvas id="game-canvas" onclick="boostCube()"></canvas>
-    <div class="pad-guide">
-      <span>画面タップで立体回転加速</span>
-      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> BIOSへ戻る</span>
-    </div>
+<!-- ポップアップ情報画面 -->
+<div id="modal-box" onclick="closeModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div id="modal-icon" style="font-size:44px; margin-bottom:10px;">🎮</div>
+    <div id="modal-title" style="font-size:18px; font-weight:bold;">タイトル</div>
+    <div id="modal-body" style="font-size:13px; color:#ccc; margin-top:8px; line-height:1.5;">詳細内容</div>
+    <button class="modal-btn" onclick="closeModal()">閉じる</button>
   </div>
 </div>
+
+<!-- 下部ガイド -->
+<div class="bottom-bar">
+  <span>〇 決定 / タップで操作</span>
+  <span onclick="cycleWaveColor()" style="cursor:pointer; text-decoration:underline;">背景色変更</span>
+</div>
+
 <script>
+  // 現在時刻の自動更新
+  function updateClock() {
+    const now = new Date();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock-text').textContent = `${m}/${d} ${hh}:${mm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // PS3風 オーロラウェーブ＆浮遊粒子背景
+  const canvas = document.getElementById('wave-canvas');
+  const ctx = canvas.getContext('2d');
+  let waveTick = 0;
+  let colorIndex = 0;
+  const themes = [
+    { bgTop: '#050814', bgBot: '#15254a', wave: 'rgba(120, 180, 255, 0.16)' }, // 標準ブルー
+    { bgTop: '#080808', bgBot: '#242424', wave: 'rgba(220, 220, 220, 0.14)' }, // 初期型ブラック
+    { bgTop: '#1a0614', bgBot: '#4a1236', wave: 'rgba(255, 130, 200, 0.16)' }, // ローズピンク
+    { bgTop: '#041712', bgBot: '#0f4738', wave: 'rgba(110, 240, 190, 0.16)' }  // エメラルド
+  ];
+
+  const sparkles = Array.from({ length: 35 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.8 + Math.random() * 1.8,
+    vx: 0.0004 + Math.random() * 0.0008,
+    vy: -0.0002 - Math.random() * 0.0005,
+    alpha: 0.2 + Math.random() * 0.7
+  }));
+
+  function cycleWaveColor() {
+    colorIndex = (colorIndex + 1) % themes.length;
+    playClickSound();
+  }
+
+  function renderBackground() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const w = canvas.width;
+    const h = canvas.height;
+    const th = themes[colorIndex];
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, th.bgTop);
+    grad.addColorStop(1, th.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    waveTick += 0.012;
+    for (let layer = 0; layer < 4; layer++) {
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 18) {
+        const y = h * 0.55
+          + Math.sin(x * 0.003 + waveTick + layer * 0.9) * 48
+          + Math.cos(x * 0.0018 - waveTick * 0.7 + layer) * 32;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = th.wave;
+      ctx.fill();
+    }
+
+    sparkles.forEach(s => {
+      s.x += s.vx;
+      s.y += s.vy;
+      if (s.x > 1.05) s.x = -0.05;
+      if (s.y < -0.05) s.y = 1.05;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(renderBackground);
+  }
+  renderBackground();
+  // Web Audio API（オーケストラ風起動和音＆XMBクリック音）
   let audioCtx = null;
-  let isBooting = false;
-  let isEarlyBios = false;
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
-  function playAuthenticBootSound() {
+  function playPs3BootChime() {
     initAudio();
     const now = audioCtx.currentTime;
-    const baseChord = [98.00, 146.83, 196.00, 246.94, 293.66, 392.00];
-    baseChord.forEach((freq, idx) => {
+    // 弦楽器のチューニングのような重厚な和音
+    const notes = [196.00, 246.94, 293.66, 369.99, 440.00, 587.33];
+    notes.forEach((freq, i) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.065, now + 0.5 + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      gain.gain.setValueAtTime(0.001, now + i * 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.6 + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 3.3);
-    });
-
-    const sparkle = [587.33, 880.00, 1174.66, 1760.00, 1318.51, 1760.00];
-    sparkle.forEach((freq, idx) => {
-      const start = now + 2.3 + idx * 0.14;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(0.055, start + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(start);
-      osc.stop(start + 1.5);
+      osc.start(now + i * 0.06);
+      osc.stop(now + 3.5);
     });
   }
 
-  function playUiBeep(type) {
+  function playClickSound() {
     initAudio();
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
-    if (type === 'ok') {
-      osc.frequency.setValueAtTime(740, now);
-      osc.frequency.setValueAtTime(1108, now + 0.05);
-    } else if (type === 'cancel') {
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.setValueAtTime(340, now + 0.06);
-    } else {
-      osc.frequency.setValueAtTime(620, now);
-    }
-    gain.gain.setValueAtTime(0.09, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.frequency.setValueAtTime(1200, now);
+    osc.frequency.exponentialRampToValueAtTime(600, now + 0.035);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.15);
+    osc.stop(now + 0.045);
   }
 
-  function triggerBootSequence() {
-    if (isBooting) return;
-    isBooting = true;
-    document.getElementById('tap-start-label').style.visibility = 'hidden';
-    document.getElementById('boot-sce').classList.add('booting');
-    playAuthenticBootSound();
-
-    const sce = document.getElementById('boot-sce');
-    const ps = document.getElementById('boot-ps');
+  function startPs3() {
+    const boot = document.getElementById('ps3-boot');
+    if (boot.classList.contains('booting')) return;
+    boot.classList.add('booting');
+    document.getElementById('boot-hint').style.visibility = 'hidden';
+    playPs3BootChime();
 
     setTimeout(() => {
-      sce.style.opacity = '0';
+      boot.style.opacity = '0';
       setTimeout(() => {
-        sce.style.display = 'none';
-        ps.style.display = 'flex';
-        setTimeout(() => { ps.style.opacity = '1'; }, 30);
-      }, 550);
-    }, 2200);
-
-    setTimeout(() => {
-      ps.style.opacity = '0';
-      setTimeout(() => {
-        ps.style.display = 'none';
-        isBooting = false;
-      }, 450);
-    }, 4500);
+        boot.style.display = 'none';
+      }, 1000);
+    }, 2800);
   }
 
-  function resetSystem() {
-    stopCd();
-    closeSub();
-    const sce = document.getElementById('boot-sce');
-    const ps = document.getElementById('boot-ps');
-    sce.classList.remove('booting');
-    document.getElementById('tap-start-label').style.visibility = 'visible';
-    ps.style.display = 'none';
-    ps.style.opacity = '0';
-    sce.style.display = 'flex';
-    sce.style.opacity = '1';
-  }
-
-  function toggleBiosTheme() {
-    playUiBeep('ok');
-    isEarlyBios = !isEarlyBios;
-  }
-
-  function openSub(id) {
-    playUiBeep('ok');
-    document.getElementById(id).classList.add('active');
-    if (id === 'mc-screen') renderMc();
-  }
-
-  function closeSub() {
-    playUiBeep('cancel');
-    stopCd();
-    document.querySelectorAll('.sub-screen').forEach(el => el.classList.remove('active'));
-  }
-
-  const bgCanvas = document.getElementById('bg-canvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  const polys = Array.from({ length: 14 }, () => ({
-    x: Math.random(), y: Math.random(), size: 25 + Math.random() * 55,
-    angle: Math.random() * Math.PI * 2, speed: (Math.random() - 0.5) * 0.015,
-    vy: -0.0006 - Math.random() * 0.001, alpha: 0.08 + Math.random() * 0.16
-  }));
-
-  function drawBg() {
-    bgCanvas.width = bgCanvas.clientWidth;
-    bgCanvas.height = bgCanvas.clientHeight;
-    const w = bgCanvas.width, h = bgCanvas.height;
-
-    if (!isEarlyBios) {
-      const grad = bgCtx.createRadialGradient(w * 0.3, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.8);
-      grad.addColorStop(0, '#2759bd');
-      grad.addColorStop(0.6, '#0d2259');
-      grad.addColorStop(1, '#040b24');
-      bgCtx.fillStyle = grad;
-      bgCtx.fillRect(0, 0, w, h);
-
-      polys.forEach(p => {
-        p.angle += p.speed;
-        p.y += p.vy;
-        if (p.y < -0.15) p.y = 1.15;
-        bgCtx.save();
-        bgCtx.translate(p.x * w, p.y * h);
-        bgCtx.rotate(p.angle);
-        bgCtx.fillStyle = `rgba(110, 180, 255, ${p.alpha})`;
-        bgCtx.strokeStyle = `rgba(170, 220, 255, ${p.alpha * 1.4})`;
-        bgCtx.lineWidth = 1.5;
-        bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
-        bgCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
-        bgCtx.restore();
-      });
-    } else {
-      bgCtx.fillStyle = '#8e9299';
-      bgCtx.fillRect(0, 0, w, h);
-      const cols = 8, rows = 6;
-      const cw = w / cols, ch = h / rows;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const hue = (c * 32 + r * 28) % 360;
-          bgCtx.fillStyle = `hsla(${hue}, 70%, 58%, 0.45)`;
-          bgCtx.fillRect(c * cw + 3, r * ch + 3, cw - 6, ch - 6);
-          bgCtx.strokeStyle = 'rgba(255,255,255,0.4)';
-          bgCtx.strokeRect(c * cw + 3, r * ch + 3, cw - 6, ch - 6);
-        }
-      }
+  // XMB カテゴリー＆項目データ（漢字表記）
+  const xmbData = [
+    {
+      name: '設定',
+      icon: '⚙️',
+      items: [
+        { icon: '🔄', title: 'システムアップデート', desc: '最新バージョン 4.91 適用済み' },
+        { icon: '🎨', title: 'テーマ設定', desc: '背景のオーロラカラーを変更します', action: cycleWaveColor },
+        { icon: '💻', title: '本体情報', desc: 'システムソフトウェア Ver.4.91 / 空き容量 248GB' }
+      ]
+    },
+    {
+      name: '写真',
+      icon: '🖼️',
+      items: [
+        { icon: '📷', title: 'スクリーンショット集', desc: '保存されたゲーム画面 12枚' },
+        { icon: '🎞️', title: 'スライドショー再生', desc: 'アルバム写真を音楽付きで再生' }
+      ]
+    },
+    {
+      name: '音楽',
+      icon: '🎵',
+      items: [
+        { icon: '💿', title: '音楽CD再生', desc: 'ディスクが挿入されていません' },
+        { icon: '🎧', title: 'システムBGM', desc: 'オーケストラ風起動音をテスト再生', action: playPs3BootChime }
+      ]
+    },
+    {
+      name: '動画',
+      icon: '🎬',
+      items: [
+        { icon: '📀', title: 'Blu-ray Disc 再生', desc: '高画質映像ディスクを再生します' },
+        { icon: '📁', title: '保存済み動画', desc: 'トレーラー映像・録画データ' }
+      ]
+    },
+    {
+      name: 'ゲーム',
+      icon: '🎮',
+      items: [
+        { icon: '🏆', title: 'トロフィーコレクション', desc: 'プラチナ 3 / ゴールド 18 / シルバー 45' },
+        { icon: '💾', title: 'セーブデータ管理 (PS3)', desc: '本体ストレージ内の保存データ一覧' },
+        { icon: '🕹️', title: '仮想メモリーカード (PS1/PS2)', desc: '内蔵メモリーカードスロット管理' },
+        { icon: '💿', title: 'ディスク起動', desc: 'PlayStation 3 ソフトウェアを開始します' }
+      ]
+    },
+    {
+      name: 'ネットワーク',
+      icon: '🌐',
+      items: [
+        { icon: '🧭', title: 'インターネットブラウザ', desc: 'Webページを閲覧します' },
+        { icon: '🛍️', title: 'PlayStation Store', desc: '体験版・追加コンテンツのダウンロード' }
+      ]
     }
-    requestAnimationFrame(drawBg);
-  }
-  drawBg();
-
-  const pixelArts = {
-    chocobo: { c: '#ffde00', m: ['00111000','01111100','01011000','00111100','01111110','01111100','00101000','01101100'] },
-    car:     { c: '#ff4444', m: ['00000000','00111100','01111110','11111111','11111111','01000010','01000010','00000000'] },
-    zombie:  { c: '#55dd77', m: ['00111100','01111110','01011010','01111110','00111100','01111110','00100100','00100100'] },
-    box:     { c: '#d49b54', m: ['00000000','01111110','01000010','01011010','01000010','01111110','00000000','00000000'] },
-    cap:     { c: '#ff8822', m: ['00111100','01111110','11111111','01011010','01111110','00111100','01000010','00000000'] },
-    ball:    { c: '#ffffff', m: ['00111100','01011010','10100101','11000011','11000011','10100101','01011010','00111100'] }
-  };
-
-  function drawPixelIcon(canvas, key) {
-    const ctx = canvas.getContext('2d');
-    const art = pixelArts[key];
-    ctx.clearRect(0, 0, 16, 16);
-    ctx.fillStyle = art.c;
-    art.m.forEach((row, y) => {
-      for (let x = 0; x < 8; x++) {
-        if (row[x] === '1') ctx.fillRect(x * 2, y * 2, 2, 2);
-      }
-    });
-  }
-
-  let slots = [
-    { key: 'chocobo', name: 'ファイナル・ファンタジーVII', info: '記録01 / ミッドガル (1ブロック)' },
-    { key: 'car', name: 'グランツーリスモ', info: '車庫記録 / A級 (1ブロック)' },
-    { key: 'zombie', name: 'バイオハザード', info: 'クリス編 洋館1F (1ブロック)' },
-    { key: 'box', name: 'メタルギア・ソリッド', info: 'シャドー・モセス島 (1ブロック)' },
-    { key: 'cap', name: 'パラッパラッパー', info: 'STAGE 3 達成 (1ブロック)' },
-    { key: 'ball', name: 'ウイニングイレブン', info: '大会記録 (1ブロック)' },
-    null, null, null, null, null, null, null, null, null
   ];
-  let selectedSlot = -1;
 
-  function renderMc() {
-    const grid = document.getElementById('mc-grid');
-    grid.innerHTML = '';
-    document.getElementById('free-blocks').textContent = `空き容量 ${slots.filter(s => s === null).length} ブロック`;
+  let activeCat = 4; // 初期選択は「ゲーム」
+  let activeSub = 0;
 
-    slots.forEach((item, idx) => {
+  function renderXmb() {
+    const catBar = document.getElementById('cat-bar');
+    const subList = document.getElementById('sub-list');
+    catBar.innerHTML = '';
+    subList.innerHTML = '';
+
+    // カテゴリーの横スライド位置調整
+    const offset = -(activeCat * 106);
+    catBar.style.transform = `translateX(${offset}px)`;
+
+    xmbData.forEach((cat, idx) => {
       const div = document.createElement('div');
-      div.className = 'mc-slot' + (idx === selectedSlot ? ' selected' : '');
-      if (item) {
-        const cvs = document.createElement('canvas');
-        cvs.width = 16; cvs.height = 16;
-        drawPixelIcon(cvs, item.key);
-        div.appendChild(cvs);
-      } else {
-        div.innerHTML = '<span style="font-size:10px;color:#4a7bd0;">・</span>';
-      }
+      div.className = 'cat-item' + (idx === activeCat ? ' active' : '');
+      div.innerHTML = `<div class="cat-icon">${cat.icon}</div><div class="cat-label">${cat.name}</div>`;
       div.onclick = () => {
-        playUiBeep('move');
-        selectedSlot = idx;
-        renderMc();
+        if (activeCat !== idx) {
+          playClickSound();
+          activeCat = idx;
+          activeSub = 0;
+          renderXmb();
+        }
       };
-      grid.appendChild(div);
-    });
-    updateMcInfo();
-  }
-  function updateMcInfo() {
-    const status = document.getElementById('mc-status');
-    const btnCopy = document.getElementById('btn-copy');
-    const btnDel = document.getElementById('btn-del');
-    if (selectedSlot === -1 || !slots[selectedSlot]) {
-      status.innerHTML = selectedSlot === -1 ? 'ブロックを選択してください。' : `[ブロック ${selectedSlot + 1}] 空きブロック`;
-      btnCopy.disabled = true;
-      btnDel.disabled = true;
-    } else {
-      const item = slots[selectedSlot];
-      status.innerHTML = `<strong>${item.name}</strong><br>${item.info}`;
-      btnCopy.disabled = false;
-      btnDel.disabled = false;
-    }
-  }
-
-  function copySave() {
-    if (selectedSlot === -1 || !slots[selectedSlot]) return;
-    const emptyIdx = slots.findIndex(s => s === null);
-    if (emptyIdx === -1) {
-      playUiBeep('cancel');
-      document.getElementById('mc-status').innerHTML = '空きブロックがありません！';
-      return;
-    }
-    playUiBeep('ok');
-    slots[emptyIdx] = { ...slots[selectedSlot] };
-    renderMc();
-    document.getElementById('mc-status').innerHTML = `ブロック ${emptyIdx + 1} に複製しました。`;
-  }
-
-  function deleteSave() {
-    if (selectedSlot === -1 || !slots[selectedSlot]) return;
-    playUiBeep('cancel');
-    slots[selectedSlot] = null;
-    renderMc();
-    document.getElementById('mc-status').innerHTML = 'データを削除しました。';
-  }
-
-  let cdPlaying = false, trackNum = 1, secCount = 0, cdTimer = null;
-  const melodies = [
-    [261.63, 329.63, 392.00, 523.25, 392.00, 329.63],
-    [293.66, 349.23, 440.00, 587.33, 440.00, 349.23],
-    [220.00, 261.63, 329.63, 440.00, 493.88, 523.25]
-  ];
-
-  function playCd() {
-    initAudio();
-    if (cdPlaying) return;
-    cdPlaying = true;
-    let step = 0;
-    cdTimer = setInterval(() => {
-      if (step % 3 === 0) {
-        secCount++;
-        const m = String(Math.floor(secCount / 60)).padStart(2, '0');
-        const s = String(secCount % 60).padStart(2, '0');
-        document.getElementById('cd-time').textContent = `${m}:${s} - PLAY`;
-      }
-      const notes = melodies[(trackNum - 1) % melodies.length];
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.3);
-      step++;
-    }, 320);
-  }
-
-  function stopCd() {
-    cdPlaying = false;
-    clearInterval(cdTimer);
-    secCount = 0;
-    document.getElementById('cd-time').textContent = '00:00 - STOP';
-  }
-
-  function changeTrack(dir) {
-    playUiBeep('move');
-    trackNum += dir;
-    if (trackNum > 3) trackNum = 1;
-    if (trackNum < 1) trackNum = 3;
-    secCount = 0;
-    document.getElementById('cd-track').textContent = `TRACK 0${trackNum}`;
-    if (!cdPlaying) document.getElementById('cd-time').textContent = '00:00 - STOP';
-  }
-
-  const vizCanvas = document.getElementById('viz-canvas');
-  const vizCtx = vizCanvas.getContext('2d');
-  let vizTick = 0;
-  function drawViz() {
-    vizCanvas.width = vizCanvas.clientWidth;
-    vizCanvas.height = vizCanvas.clientHeight;
-    vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
-    if (cdPlaying) {
-      vizTick += 0.05;
-      const cx = vizCanvas.width / 2, cy = vizCanvas.height / 2;
-      for (let i = 0; i < 12; i++) {
-        const ang = vizTick + (i * Math.PI * 2) / 12;
-        const rad = 55 + Math.sin(vizTick * 2 + i) * 35;
-        const x = cx + Math.cos(ang) * rad * 1.4, y = cy + Math.sin(ang) * rad;
-        vizCtx.beginPath();
-        vizCtx.arc(x, y, 8 + Math.cos(vizTick + i) * 4, 0, Math.PI * 2);
-        vizCtx.fillStyle = `hsla(${(i * 30 + vizTick * 40) % 360}, 90%, 60%, 0.85)`;
-        vizCtx.fill();
-      }
-    }
-    requestAnimationFrame(drawViz);
-  }
-  drawViz();
-
-  let cubeSpeed = 0.025;
-  function bootGameDisc() {
-    playUiBeep('ok');
-    const ps = document.getElementById('boot-ps');
-    ps.style.display = 'flex';
-    setTimeout(() => { ps.style.opacity = '1'; }, 20);
-
-    initAudio();
-    [0, 0.35, 0.7].forEach(delay => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, audioCtx.currentTime + delay);
-      osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + delay + 0.15);
-      gain.gain.setValueAtTime(0.05, audioCtx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.18);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + delay);
-      osc.stop(audioCtx.currentTime + delay + 0.2);
+      catBar.appendChild(div);
     });
 
-    setTimeout(() => {
-      ps.style.opacity = '0';
-      setTimeout(() => {
-        ps.style.display = 'none';
-        document.getElementById('disc-screen').classList.add('active');
-      }, 450);
-    }, 1800);
+    const currentItems = xmbData[activeCat].items;
+    currentItems.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'sub-item' + (idx === activeSub ? ' active' : '');
+      div.innerHTML = `
+        <div class="sub-icon">${item.icon}</div>
+        <div class="sub-text-wrap">
+          <div class="sub-title">${item.title}</div>
+          <div class="sub-desc">${item.desc}</div>
+        </div>
+      `;
+      div.onclick = () => {
+        playClickSound();
+        if (activeSub !== idx) {
+          activeSub = idx;
+          renderXmb();
+        } else {
+          if (item.action) {
+            item.action();
+          } else {
+            openModal(item.icon, item.title, item.desc);
+          }
+        }
+      };
+      subList.appendChild(div);
+    });
   }
 
-  function boostCube() {
-    playUiBeep('ok');
-    cubeSpeed = cubeSpeed > 0.08 ? 0.025 : 0.12;
+  function openModal(icon, title, body) {
+    document.getElementById('modal-icon').textContent = icon;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    document.getElementById('modal-box').classList.add('show');
   }
 
-  const gameCanvas = document.getElementById('game-canvas');
-  const gCtx = gameCanvas.getContext('2d');
-  let rotX = 0, rotY = 0;
-  const pts = [
-    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
-    [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
-  ];
-  const edges = [
-    [0,1],[1,2],[2,3],[3,0],
-    [4,5],[5,6],[6,7],[7,4],
-    [0,4],[1,5],[2,6],[3,7]
-  ];
-
-  function draw3DCube() {
-    if (document.getElementById('disc-screen').classList.contains('active')) {
-      gameCanvas.width = gameCanvas.clientWidth;
-      gameCanvas.height = gameCanvas.clientHeight;
-      const w = gameCanvas.width, h = gameCanvas.height;
-      gCtx.fillStyle = '#000';
-      gCtx.fillRect(0, 0, w, h);
-
-      rotX += cubeSpeed;
-      rotY += cubeSpeed * 1.3;
-
-      const proj = pts.map(([x, y, z]) => {
-        const y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
-        const z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
-        const x2 = x * Math.cos(rotY) + z1 * Math.sin(rotY);
-        const z2 = -x * Math.sin(rotY) + z1 * Math.cos(rotY);
-        const scale = 180 / (z2 + 4);
-        return [w / 2 + x2 * scale, h / 2 + y1 * scale];
-      });
-
-      gCtx.strokeStyle = '#00ff66';
-      gCtx.lineWidth = 2;
-      edges.forEach(([a, b]) => {
-        gCtx.beginPath();
-        gCtx.moveTo(proj[a][0], proj[a][1]);
-        gCtx.lineTo(proj[b][0], proj[b][1]);
-        gCtx.stroke();
-      });
-    }
-    requestAnimationFrame(draw3DCube);
+  function closeModal() {
+    playClickSound();
+    document.getElementById('modal-box').classList.remove('show');
   }
-  draw3DCube();
+
+  renderXmb();
 </script>
 </body>
 </html>
