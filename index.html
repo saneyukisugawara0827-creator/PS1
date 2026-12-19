@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PS3 XMB System</title>
+<title>PS3 XMB Complete Edition</title>
 <style>
   * {
     box-sizing: border-box;
@@ -51,10 +51,7 @@
     transform: scale(0.95);
     transition: all 1.5s ease;
   }
-  #ps3-boot.booting .ps3-logo {
-    opacity: 1;
-    transform: scale(1);
-  }
+  #ps3-boot.booting .ps3-logo { opacity: 1; transform: scale(1); }
   .boot-hint {
     margin-top: 30px;
     font-size: 13px;
@@ -66,22 +63,45 @@
   }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-  /* 右上ステータスバー（時計・電池・情報） */
+  /* 右上ステータスバー */
   .top-status {
     position: fixed;
-    top: 16px;
-    right: 20px;
+    top: 14px;
+    right: 16px;
     z-index: 10;
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     padding: 6px 14px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 12px;
     backdrop-filter: blur(4px);
   }
+
+  /* トロフィー獲得通知（右上スライドイン） */
+  #trophy-toast {
+    position: fixed;
+    top: 58px;
+    right: -340px;
+    width: 290px;
+    background: linear-gradient(90deg, rgba(20, 26, 38, 0.94), rgba(45, 55, 75, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    padding: 10px 14px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.8);
+    transition: right 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #trophy-toast.show { right: 16px; }
+  .trophy-badge { font-size: 30px; filter: drop-shadow(0 0 6px gold); }
+  .trophy-info { display: flex; flex-direction: column; }
+  .trophy-head { font-size: 10px; color: #ffd700; font-weight: bold; }
+  .trophy-name { font-size: 13px; font-weight: bold; margin-top: 2px; }
 
   /* XMB メインエリア */
   #xmb-container {
@@ -93,13 +113,11 @@
     flex-direction: column;
     justify-content: center;
   }
-
-  /* 横軸カテゴリーバー */
   .xmb-categories {
     display: flex;
     align-items: center;
-    padding-left: 18%;
-    gap: 34px;
+    padding-left: 16%;
+    gap: 30px;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cat-item {
@@ -117,26 +135,16 @@
     transform: scale(1.15);
     text-shadow: 0 0 12px rgba(255,255,255,0.9);
   }
-  .cat-icon {
-    font-size: 38px;
-    margin-bottom: 6px;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
-  }
-  .cat-label {
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    white-space: nowrap;
-  }
+  .cat-icon { font-size: 36px; margin-bottom: 6px; }
+  .cat-label { font-size: 12px; font-weight: bold; white-space: nowrap; }
 
-  /* 縦軸サブメニューリスト */
   .xmb-items {
-    margin-top: 22px;
-    padding-left: 20%;
+    margin-top: 20px;
+    padding-left: 18%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    min-height: 220px;
+    gap: 12px;
+    min-height: 230px;
   }
   .sub-item {
     display: flex;
@@ -144,58 +152,42 @@
     gap: 14px;
     padding: 8px 14px;
     border-radius: 8px;
-    opacity: 0.6;
-    transform: translateX(0);
+    opacity: 0.62;
     transition: all 0.2s ease;
     cursor: pointer;
-    max-width: 340px;
+    max-width: 350px;
   }
   .sub-item.active {
     opacity: 1;
-    background: linear-gradient(90deg, rgba(255,255,255,0.22), rgba(255,255,255,0));
+    background: linear-gradient(90deg, rgba(255,255,255,0.24), rgba(255,255,255,0));
     transform: translateX(8px);
     box-shadow: -3px 0 0 #fff;
   }
-  .sub-icon {
-    font-size: 26px;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
-  }
-  .sub-text-wrap {
-    display: flex;
-    flex-direction: column;
-  }
-  .sub-title {
-    font-size: 15px;
-    font-weight: bold;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-  }
-  .sub-desc {
-    font-size: 11px;
-    color: #ddd;
-    margin-top: 2px;
-  }
+  .sub-icon { font-size: 25px; }
+  .sub-title { font-size: 14px; font-weight: bold; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+  .sub-desc { font-size: 11px; color: #ddd; margin-top: 2px; }
 
-  /* ポップアップ情報ウィンドウ */
-  #modal-box {
+  /* ポップアップ＆ゲーム画面 */
+  #modal-box, #game-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    z-index: 30;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 40;
     display: none;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 20px;
   }
-  #modal-box.show { display: flex; }
+  #modal-box.show, #game-overlay.show { display: flex; }
   .modal-card {
-    background: rgba(25, 32, 48, 0.92);
+    background: rgba(25, 32, 48, 0.94);
     border: 1px solid rgba(255,255,255,0.4);
     border-radius: 12px;
     padding: 22px;
     max-width: 360px;
     width: 100%;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
   }
   .modal-btn {
     margin-top: 16px;
@@ -207,8 +199,15 @@
     font-size: 13px;
     cursor: pointer;
   }
+  #ps3-game-canvas {
+    width: 100%;
+    max-width: 420px;
+    height: 360px;
+    background: #050a18;
+    border: 2px solid #6ab0ff;
+    border-radius: 8px;
+  }
 
-  /* 下部操作ガイド */
   .bottom-bar {
     position: fixed;
     bottom: 14px;
@@ -219,7 +218,6 @@
     justify-content: space-between;
     font-size: 12px;
     color: #ddd;
-    text-shadow: 0 1px 3px #000;
   }
 </style>
 </head>
@@ -229,13 +227,23 @@
 <!-- 起動画面 -->
 <div id="ps3-boot" onclick="startPs3()">
   <div class="ps3-logo">PS3</div>
-  <div class="boot-hint" id="boot-hint">画面タップで起動</div>
+  <div class="boot-hint" id="boot-hint">画面タップで電源投入</div>
 </div>
 
 <!-- 右上時計・ステータス -->
 <div class="top-status">
-  <span id="clock-text">12/19 09:40</span>
+  <span id="online-dot" style="color:#4cd964;">●</span>
+  <span id="clock-text">12/19 09:43</span>
   <span>🔋 100%</span>
+</div>
+
+<!-- トロフィー獲得通知 -->
+<div id="trophy-toast">
+  <div class="trophy-badge">🏆</div>
+  <div class="trophy-info">
+    <div class="trophy-head">トロフィーを獲得しました！</div>
+    <div class="trophy-name" id="trophy-title">初めての起動</div>
+  </div>
 </div>
 
 <!-- XMB クロスメディアバー本体 -->
@@ -254,6 +262,13 @@
   </div>
 </div>
 
+<!-- PS3ソフト（ミニゲーム）画面 -->
+<div id="game-overlay">
+  <div style="margin-bottom:8px; font-weight:bold; color:#7ab8ff;" id="game-score-bar">SCORE: 0 / 画面タップで迎撃</div>
+  <canvas id="ps3-game-canvas" onclick="shootStar(event)"></canvas>
+  <button class="modal-btn" onclick="exitPs3Game()">PSボタン（ゲーム終了）</button>
+</div>
+
 <!-- 下部ガイド -->
 <div class="bottom-bar">
   <span>〇 決定 / タップで操作</span>
@@ -261,7 +276,6 @@
 </div>
 
 <script>
-  // 現在時刻の自動更新
   function updateClock() {
     const now = new Date();
     const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -273,24 +287,19 @@
   updateClock();
   setInterval(updateClock, 10000);
 
-  // PS3風 オーロラウェーブ＆浮遊粒子背景
+  // オーロラウェーブ背景
   const canvas = document.getElementById('wave-canvas');
   const ctx = canvas.getContext('2d');
-  let waveTick = 0;
-  let colorIndex = 0;
+  let waveTick = 0, colorIndex = 0;
   const themes = [
-    { bgTop: '#050814', bgBot: '#15254a', wave: 'rgba(120, 180, 255, 0.16)' }, // 標準ブルー
-    { bgTop: '#080808', bgBot: '#242424', wave: 'rgba(220, 220, 220, 0.14)' }, // 初期型ブラック
-    { bgTop: '#1a0614', bgBot: '#4a1236', wave: 'rgba(255, 130, 200, 0.16)' }, // ローズピンク
-    { bgTop: '#041712', bgBot: '#0f4738', wave: 'rgba(110, 240, 190, 0.16)' }  // エメラルド
+    { bgTop: '#050814', bgBot: '#15254a', wave: 'rgba(120, 180, 255, 0.16)' },
+    { bgTop: '#080808', bgBot: '#242424', wave: 'rgba(220, 220, 220, 0.14)' },
+    { bgTop: '#1a0614', bgBot: '#4a1236', wave: 'rgba(255, 130, 200, 0.16)' },
+    { bgTop: '#041712', bgBot: '#0f4738', wave: 'rgba(110, 240, 190, 0.16)' }
   ];
-
   const sparkles = Array.from({ length: 35 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 0.8 + Math.random() * 1.8,
-    vx: 0.0004 + Math.random() * 0.0008,
-    vy: -0.0002 - Math.random() * 0.0005,
+    x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8,
+    vx: 0.0004 + Math.random() * 0.0008, vy: -0.0002 - Math.random() * 0.0005,
     alpha: 0.2 + Math.random() * 0.7
   }));
 
@@ -302,10 +311,7 @@
   function renderBackground() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const w = canvas.width;
-    const h = canvas.height;
-    const th = themes[colorIndex];
-
+    const w = canvas.width, h = canvas.height, th = themes[colorIndex];
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, th.bgTop);
     grad.addColorStop(1, th.bgBot);
@@ -317,9 +323,7 @@
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w; x += 18) {
-        const y = h * 0.55
-          + Math.sin(x * 0.003 + waveTick + layer * 0.9) * 48
-          + Math.cos(x * 0.0018 - waveTick * 0.7 + layer) * 32;
+        const y = h * 0.55 + Math.sin(x * 0.003 + waveTick + layer * 0.9) * 48 + Math.cos(x * 0.0018 - waveTick * 0.7 + layer) * 32;
         ctx.lineTo(x, y);
       }
       ctx.lineTo(w, h);
@@ -327,10 +331,8 @@
       ctx.fillStyle = th.wave;
       ctx.fill();
     }
-
     sparkles.forEach(s => {
-      s.x += s.vx;
-      s.y += s.vy;
+      s.x += s.vx; s.y += s.vy;
       if (s.x > 1.05) s.x = -0.05;
       if (s.y < -0.05) s.y = 1.05;
       ctx.beginPath();
@@ -338,12 +340,13 @@
       ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
       ctx.fill();
     });
-
     requestAnimationFrame(renderBackground);
   }
   renderBackground();
-  // Web Audio API（オーケストラ風起動和音＆XMBクリック音）
+
+  // サウンド＆トロフィー通知（「ピロン♪」音）
   let audioCtx = null;
+  const earnedTrophies = new Set();
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -353,9 +356,7 @@
   function playPs3BootChime() {
     initAudio();
     const now = audioCtx.currentTime;
-    // 弦楽器のチューニングのような重厚な和音
-    const notes = [196.00, 246.94, 293.66, 369.99, 440.00, 587.33];
-    notes.forEach((freq, i) => {
+    [196.00, 246.94, 293.66, 369.99, 440.00, 587.33].forEach((freq, i) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = i % 2 === 0 ? 'sine' : 'triangle';
@@ -386,6 +387,30 @@
     osc.stop(now + 0.045);
   }
 
+  function unlockTrophy(name) {
+    if (earnedTrophies.has(name)) return;
+    earnedTrophies.add(name);
+    initAudio();
+    const now = audioCtx.currentTime;
+    // PS3トロフィー獲得音「ピロン♪」
+    [880, 1318.5].forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.09);
+      gain.gain.setValueAtTime(0.12, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.6);
+    });
+
+    document.getElementById('trophy-title').textContent = name;
+    const toast = document.getElementById('trophy-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3600);
+  }
   function startPs3() {
     const boot = document.getElementById('ps3-boot');
     if (boot.classList.contains('booting')) return;
@@ -397,18 +422,19 @@
       boot.style.opacity = '0';
       setTimeout(() => {
         boot.style.display = 'none';
+        unlockTrophy('システム起動完了');
       }, 1000);
     }, 2800);
   }
 
-  // XMB カテゴリー＆項目データ（漢字表記）
+  // XMB カテゴリー＆項目データ（フレンド追加済み）
   const xmbData = [
     {
       name: '設定',
       icon: '⚙️',
       items: [
         { icon: '🔄', title: 'システムアップデート', desc: '最新バージョン 4.91 適用済み' },
-        { icon: '🎨', title: 'テーマ設定', desc: '背景のオーロラカラーを変更します', action: cycleWaveColor },
+        { icon: '🎨', title: 'テーマ設定', desc: '背景のオーロラカラーを変更します', action: () => { cycleWaveColor(); unlockTrophy('空間デザイナー'); } },
         { icon: '💻', title: '本体情報', desc: 'システムソフトウェア Ver.4.91 / 空き容量 248GB' }
       ]
     },
@@ -440,10 +466,10 @@
       name: 'ゲーム',
       icon: '🎮',
       items: [
-        { icon: '🏆', title: 'トロフィーコレクション', desc: 'プラチナ 3 / ゴールド 18 / シルバー 45' },
+        { icon: '💿', title: 'ディスク起動（ミニゲーム）', desc: 'PS3専用ソフトウェアを開始します', action: launchPs3Game },
+        { icon: '🏆', title: 'トロフィーコレクション', desc: '獲得済みトロフィーを確認します', action: showTrophyList },
         { icon: '💾', title: 'セーブデータ管理 (PS3)', desc: '本体ストレージ内の保存データ一覧' },
-        { icon: '🕹️', title: '仮想メモリーカード (PS1/PS2)', desc: '内蔵メモリーカードスロット管理' },
-        { icon: '💿', title: 'ディスク起動', desc: 'PlayStation 3 ソフトウェアを開始します' }
+        { icon: '🕹️', title: '仮想メモリーカード (PS1/PS2)', desc: '内蔵メモリーカードスロット管理' }
       ]
     },
     {
@@ -452,6 +478,16 @@
       items: [
         { icon: '🧭', title: 'インターネットブラウザ', desc: 'Webページを閲覧します' },
         { icon: '🛍️', title: 'PlayStation Store', desc: '体験版・追加コンテンツのダウンロード' }
+      ]
+    },
+    {
+      name: 'フレンド',
+      icon: '👥',
+      items: [
+        { icon: '🟢', title: 'Taro_JP（オンライン）', desc: 'プレイ中：グランツーリスモ5' },
+        { icon: '🟢', title: 'Kenta_94（オンライン）', desc: 'プレイ中：メタルギアソリッド4' },
+        { icon: '⚪', title: 'Sakura_PS（オフライン）', desc: '最終サインイン：2時間前' },
+        { icon: '✉️', title: 'メッセージボックス', desc: '新着メッセージ 1件：「今夜対戦しよう！」', action: () => { openModal('✉️', '受信メッセージ', '差出人：Taro_JP\n「今夜21時からオンライン対戦しよう！」'); unlockTrophy('社交的なプレイヤー'); } }
       ]
     }
   ];
@@ -465,8 +501,7 @@
     catBar.innerHTML = '';
     subList.innerHTML = '';
 
-    // カテゴリーの横スライド位置調整
-    const offset = -(activeCat * 106);
+    const offset = -(activeCat * 102);
     catBar.style.transform = `translateX(${offset}px)`;
 
     xmbData.forEach((cat, idx) => {
@@ -484,13 +519,12 @@
       catBar.appendChild(div);
     });
 
-    const currentItems = xmbData[activeCat].items;
-    currentItems.forEach((item, idx) => {
+    xmbData[activeCat].items.forEach((item, idx) => {
       const div = document.createElement('div');
       div.className = 'sub-item' + (idx === activeSub ? ' active' : '');
       div.innerHTML = `
         <div class="sub-icon">${item.icon}</div>
-        <div class="sub-text-wrap">
+        <div>
           <div class="sub-title">${item.title}</div>
           <div class="sub-desc">${item.desc}</div>
         </div>
@@ -501,20 +535,25 @@
           activeSub = idx;
           renderXmb();
         } else {
-          if (item.action) {
-            item.action();
-          } else {
-            openModal(item.icon, item.title, item.desc);
-          }
+          if (item.action) item.action();
+          else openModal(item.icon, item.title, item.desc);
         }
       };
       subList.appendChild(div);
     });
   }
 
+  function showTrophyList() {
+    const list = earnedTrophies.size > 0
+      ? Array.from(earnedTrophies).map(t => `🏆 ${t}`).join('\n')
+      : 'まだトロフィーを獲得していません。';
+    openModal('🏆', `獲得トロフィー (${earnedTrophies.size}/4)`, list);
+  }
+
   function openModal(icon, title, body) {
     document.getElementById('modal-icon').textContent = icon;
     document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').style.whiteSpace = 'pre-line';
     document.getElementById('modal-body').textContent = body;
     document.getElementById('modal-box').classList.add('show');
   }
@@ -522,6 +561,82 @@
   function closeModal() {
     playClickSound();
     document.getElementById('modal-box').classList.remove('show');
+  }
+
+  // === PS3ソフト（ミニゲーム：隕石迎撃） ===
+  let gameRunning = false, score = 0, targets = [];
+  const gCanvas = document.getElementById('ps3-game-canvas');
+  const gCtx = gCanvas.getContext('2d');
+
+  function launchPs3Game() {
+    playPs3BootChime();
+    score = 0;
+    targets = [];
+    gameRunning = true;
+    document.getElementById('game-score-bar').textContent = 'SCORE: 0 / 画面タップで迎撃';
+    document.getElementById('game-overlay').classList.add('show');
+    unlockTrophy('ゲームディスク起動');
+    gameLoop();
+  }
+
+  function exitPs3Game() {
+    playClickSound();
+    gameRunning = false;
+    document.getElementById('game-overlay').classList.remove('show');
+  }
+
+  function shootStar(e) {
+    if (!gameRunning) return;
+    const rect = gCanvas.getBoundingClientRect();
+    const tx = (e.clientX - rect.left) * (gCanvas.width / rect.width);
+    const ty = (e.clientY - rect.top) * (gCanvas.height / rect.height);
+
+    let hit = false;
+    targets = targets.filter(t => {
+      const dist = Math.hypot(t.x - tx, t.y - ty);
+      if (dist < t.r + 18) {
+        hit = true;
+        score += 100;
+        document.getElementById('game-score-bar').textContent = `SCORE: ${score} / 画面タップで迎撃`;
+        if (score >= 500) unlockTrophy('エースパイロット達成');
+        return false;
+      }
+      return true;
+    });
+    if (hit) playClickSound();
+  }
+
+  function gameLoop() {
+    if (!gameRunning) return;
+    gCanvas.width = gCanvas.clientWidth;
+    gCanvas.height = gCanvas.clientHeight;
+    const w = gCanvas.width, h = gCanvas.height;
+
+    gCtx.fillStyle = '#050a18';
+    gCtx.fillRect(0, 0, w, h);
+
+    if (Math.random() < 0.04) {
+      targets.push({
+        x: 30 + Math.random() * (w - 60),
+        y: -20,
+        r: 16 + Math.random() * 10,
+        vy: 1.5 + Math.random() * 2
+      });
+    }
+
+    targets.forEach(t => {
+      t.y += t.vy;
+      gCtx.beginPath();
+      gCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      gCtx.fillStyle = '#ff6b6b';
+      gCtx.fill();
+      gCtx.strokeStyle = '#ffe600';
+      gCtx.lineWidth = 2;
+      gCtx.stroke();
+    });
+
+    targets = targets.filter(t => t.y < h + 30);
+    requestAnimationFrame(gameLoop);
   }
 
   renderXmb();
