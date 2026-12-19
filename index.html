@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PlayStation BIOS</title>
+<title>PlayStation System BIOS</title>
 <style>
   * {
     box-sizing: border-box;
@@ -28,8 +28,8 @@
     position: fixed;
     inset: 0;
     background: 
-      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
-      radial-gradient(circle, rgba(0,0,0,0) 65%, rgba(0,0,0,0.6) 100%);
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
+      radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.65) 100%);
     background-size: 100% 3px, 100% 100%;
     pointer-events: none;
     z-index: 100;
@@ -45,10 +45,12 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* === 1. 起動画面（SCEひし形合体アニメーション） === */
   #boot-sce {
     position: absolute;
     inset: 0;
-    background: #ececec;
+    background: #ededed;
     color: #111;
     display: flex;
     flex-direction: column;
@@ -57,56 +59,62 @@
     z-index: 60;
     transition: opacity 0.6s ease;
   }
-  .sce-diamond-wrap {
+  .sce-stage {
     position: relative;
-    width: 120px;
-    height: 120px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 35px;
+    width: 130px;
+    height: 130px;
+    margin-bottom: 30px;
   }
-  .sce-diamond {
-    width: 100px;
-    height: 100px;
-    background: linear-gradient(135deg, #f5a623 0%, #e04f16 50%, #c0392b 100%);
-    transform: rotate(45deg);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  .tri-top, .tri-bottom {
+    position: absolute;
+    inset: 0;
+    transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .sce-diamond.booting {
-    animation: diamondMorph 2.4s ease-in-out forwards;
+  .tri-top {
+    background: linear-gradient(135deg, #f39c12, #d35400);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 50%, 0% 50%);
+    transform: translateY(-45px) scale(0.7);
   }
-  .sce-diamond-inner {
-    width: 56px;
-    height: 56px;
-    background: #ececec;
+  .tri-bottom {
+    background: linear-gradient(135deg, #e67e22, #c0392b);
+    clip-path: polygon(0% 50%, 100% 50%, 50% 100%);
+    transform: translateY(45px) scale(0.7);
   }
-  @keyframes diamondMorph {
-    0% { transform: rotate(45deg) scale(0.8); }
-    40% { transform: rotate(45deg) scale(1.1); }
-    100% { transform: rotate(45deg) scale(1); }
+  .tri-inner {
+    position: absolute;
+    inset: 28px;
+    background: #ededed;
+    transform: rotate(45deg) scale(0);
+    transition: transform 1.4s ease 0.5s;
+  }
+  #boot-sce.booting .tri-top,
+  #boot-sce.booting .tri-bottom {
+    transform: translateY(0) scale(1);
+  }
+  #boot-sce.booting .tri-inner {
+    transform: rotate(45deg) scale(1);
   }
   .sce-text {
     font-family: "Times New Roman", serif;
     font-weight: bold;
-    font-size: 20px;
+    font-size: 21px;
     letter-spacing: 1.5px;
     text-align: center;
-    line-height: 1.4;
-    color: #222;
+    line-height: 1.35;
+    color: #1a1a1a;
   }
   .tap-start {
-    margin-top: 28px;
+    margin-top: 26px;
     font-size: 13px;
-    color: #444;
-    border: 1px solid #888;
+    color: #333;
+    border: 1px solid #777;
+    background: rgba(255,255,255,0.6);
     padding: 6px 14px;
     border-radius: 4px;
-    animation: blink 1.1s infinite;
+    animation: blink 1s infinite;
   }
+
+  /* === 2. 黒いPSロゴ画面 === */
   #boot-ps {
     position: absolute;
     inset: 0;
@@ -117,46 +125,34 @@
     align-items: center;
     z-index: 55;
     opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  .ps-logo-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: scale(0.95);
-    animation: psPop 1.8s ease forwards;
+    transition: opacity 0.45s ease;
   }
   .ps-mark {
-    font-size: 64px;
+    font-size: 68px;
     font-weight: 900;
     font-style: italic;
     background: linear-gradient(90deg, #e74c3c 0%, #f1c40f 35%, #2ecc71 70%, #3498db 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 6px rgba(255,255,255,0.15));
     line-height: 1;
   }
   .ps-title {
     font-family: "Arial Black", sans-serif;
     font-size: 28px;
     letter-spacing: 2px;
-    margin-top: 8px;
+    margin-top: 6px;
     color: #fff;
   }
   .ps-license {
-    margin-top: 36px;
+    margin-top: 34px;
     font-size: 12px;
     color: #ccc;
     text-align: center;
     line-height: 1.6;
-    letter-spacing: 0.5px;
   }
-  @keyframes psPop {
-    0% { opacity: 0; transform: scale(0.85); }
-    30% { opacity: 1; transform: scale(1); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  /* === 3. メインメニュー === */
   #bg-canvas {
     position: absolute;
     inset: 0;
@@ -170,77 +166,81 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 18px;
+    padding: 16px;
     z-index: 5;
   }
   .bios-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(90deg, rgba(10,30,80,0.85), rgba(30,80,180,0.4));
+    background: rgba(0, 15, 45, 0.78);
     border-left: 5px solid #6ab0ff;
     padding: 6px 12px;
     text-shadow: 2px 2px 0 #000;
   }
-  .bios-title {
-    font-size: 17px;
-    font-weight: bold;
-    letter-spacing: 1px;
+  .theme-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid #fff;
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
   }
   .menu-stage {
     flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 24px;
+    gap: 16px;
     flex-wrap: wrap;
   }
   .bios-icon-card {
-    width: 150px;
-    height: 170px;
-    background: linear-gradient(180deg, rgba(60,120,230,0.35), rgba(10,25,65,0.75));
-    border: 2px solid #6ab0ff;
+    width: 135px;
+    height: 155px;
+    background: linear-gradient(180deg, rgba(60,120,230,0.42), rgba(10,25,65,0.82));
+    border: 2px solid #7ab8ff;
     border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 16px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.4);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.7);
     cursor: pointer;
-    transition: transform 0.12s, border-color 0.15s;
-    position: relative;
+    transition: transform 0.1s;
   }
   .bios-icon-card:active {
-    transform: scale(1.07);
+    transform: scale(1.06);
     border-color: #ffe600;
-    box-shadow: 0 0 18px rgba(255,230,0,0.6);
   }
   .card-art {
-    font-size: 52px;
-    margin-bottom: 10px;
-    filter: drop-shadow(3px 4px 0 #000);
+    font-size: 46px;
+    margin-bottom: 8px;
+    filter: drop-shadow(2px 3px 0 #000);
   }
   .card-text {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
-    text-align: center;
     text-shadow: 2px 2px 0 #000;
   }
+  /* === サブ画面共通 === */
   .sub-screen {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 30%, rgba(25,65,150,0.92), rgba(6,15,40,0.97));
+    background: radial-gradient(circle at 50% 30%, rgba(25,65,150,0.94), rgba(6,15,40,0.98));
     z-index: 20;
     display: none;
     flex-direction: column;
-    padding: 16px;
+    padding: 15px;
   }
   .sub-screen.active { display: flex; }
+
+  /* メモリーカード */
   .mc-body {
     flex: 1;
     display: flex;
-    gap: 12px;
-    margin: 12px 0;
+    gap: 10px;
+    margin: 10px 0;
     align-items: center;
   }
   .mc-grid {
@@ -251,60 +251,53 @@
   }
   .mc-slot {
     aspect-ratio: 1;
-    background: rgba(0, 10, 30, 0.7);
+    background: rgba(0, 10, 30, 0.75);
     border: 2px solid #4a7bd0;
     border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 22px;
     cursor: pointer;
-    box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
+    padding: 3px;
   }
   .mc-slot.selected {
     border-color: #ffe600;
-    background: rgba(255, 230, 0, 0.22);
-    animation: slotPulse 0.8s infinite alternate;
+    background: rgba(255, 230, 0, 0.25);
+    box-shadow: 0 0 10px #ffe600;
   }
-  @keyframes slotPulse {
-    from { box-shadow: 0 0 4px #ffe600; }
-    to { box-shadow: 0 0 12px #ffe600; }
+  .mc-slot canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
   }
   .mc-actions {
-    flex: 1.3;
+    flex: 1.2;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .mc-cmd-btn {
     background: linear-gradient(180deg, #2c5bb8, #163270);
     border: 2px solid #8ab8ff;
     color: #fff;
-    padding: 10px 6px;
+    padding: 10px 4px;
     font-size: 13px;
     font-weight: bold;
     border-radius: 6px;
-    text-align: center;
     cursor: pointer;
-    text-shadow: 1px 1px 0 #000;
   }
-  .mc-cmd-btn:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .mc-cmd-btn:not(:disabled):active {
-    border-color: #ffe600;
-    transform: scale(0.96);
-  }
+  .mc-cmd-btn:disabled { opacity: 0.35; cursor: default; }
   .mc-status-bar {
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.8);
     border: 2px solid #6ab0ff;
     border-radius: 6px;
-    padding: 9px 12px;
-    font-size: 13px;
-    min-height: 54px;
+    padding: 8px 10px;
+    font-size: 12px;
+    min-height: 50px;
     line-height: 1.4;
   }
+
+  /* CDプレイヤー */
   .cd-visualizer {
     flex: 1;
     display: flex;
@@ -312,7 +305,7 @@
     justify-content: center;
     align-items: center;
     position: relative;
-    gap: 14px;
+    gap: 12px;
   }
   #viz-canvas {
     position: absolute;
@@ -320,75 +313,83 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 0.75;
   }
   .cd-status-box {
     z-index: 2;
-    background: rgba(0,0,0,0.65);
+    background: rgba(0,0,0,0.7);
     border: 2px solid #6ab0ff;
-    padding: 12px 24px;
+    padding: 10px 22px;
     border-radius: 8px;
     text-align: center;
   }
-  .cd-btns {
-    z-index: 2;
-    display: flex;
-    gap: 10px;
-  }
+  .cd-btns { z-index: 2; display: flex; gap: 10px; }
   .cd-btn {
     background: linear-gradient(180deg, #3264c8, #183578);
     border: 2px solid #9ec4ff;
     color: #fff;
-    padding: 10px 15px;
+    padding: 9px 14px;
     border-radius: 6px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 3px 0 #000;
   }
-  .cd-btn:active { transform: translateY(2px); }
+
+  /* ディスク起動（3Dワイヤーフレーム空間） */
+  #disc-screen {
+    background: #000;
+    z-index: 30;
+  }
+  #game-canvas {
+    flex: 1;
+    width: 100%;
+    background: #000;
+    border: 1px solid #333;
+    margin: 8px 0;
+  }
+
+  /* ガイドバー */
   .pad-guide {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.8);
     border: 1px solid #4a7bd0;
-    padding: 7px 14px;
+    padding: 7px 12px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12px;
   }
   .mark-o { color: #ff5e5e; font-weight: bold; }
   .mark-x { color: #5ec2ff; font-weight: bold; }
-  .mark-t { color: #5eff8f; font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="crt-overlay"></div>
 
 <div id="screen">
+  <!-- 1. SCE起動画面 -->
   <div id="boot-sce" onclick="triggerBootSequence()">
-    <div class="sce-diamond-wrap">
-      <div class="sce-diamond" id="sce-diamond">
-        <div class="sce-diamond-inner"></div>
-      </div>
+    <div class="sce-stage">
+      <div class="tri-top"></div>
+      <div class="tri-bottom"></div>
+      <div class="tri-inner"></div>
     </div>
     <div class="sce-text">Sony Computer<br>Entertainment</div>
     <div class="tap-start" id="tap-start-label">▶ タップして電源ON</div>
   </div>
 
+  <!-- 2. 黒PSロゴ画面 -->
   <div id="boot-ps">
-    <div class="ps-logo-box">
-      <div class="ps-mark">PS</div>
-      <div class="ps-title">PlayStation</div>
-    </div>
+    <div class="ps-mark">PS</div>
+    <div class="ps-title">PlayStation</div>
     <div class="ps-license">Licensed by<br>Sony Computer Entertainment Inc.</div>
   </div>
 
+  <!-- 3. メインメニュー -->
   <canvas id="bg-canvas"></canvas>
   <div id="main-menu">
     <div class="bios-header">
-      <div class="bios-title">MAIN MENU</div>
-      <div style="font-size:12px; color:#b8d4ff;">SCPH-7000 BIOS</div>
+      <div style="font-weight:bold; font-size:15px;">MAIN MENU</div>
+      <button class="theme-btn" id="theme-toggle" onclick="toggleBiosTheme()">後期型(青) ⇄ 前期型(灰)</button>
     </div>
 
     <div class="menu-stage">
@@ -400,6 +401,10 @@
         <div class="card-art">💿</div>
         <div class="card-text">CDプレイヤー</div>
       </div>
+      <div class="bios-icon-card" onclick="bootGameDisc()">
+        <div class="card-art">⚫</div>
+        <div class="card-text">ディスクきどう</div>
+      </div>
     </div>
 
     <div class="pad-guide">
@@ -408,9 +413,10 @@
     </div>
   </div>
 
+  <!-- 4. メモリーカード画面 -->
   <div id="mc-screen" class="sub-screen">
     <div class="bios-header">
-      <div class="bios-title">メモリーカード (SLOT 1)</div>
+      <div style="font-weight:bold;">メモリーカード (SLOT 1)</div>
       <div style="font-size:12px;" id="free-blocks">のこり 9 ブロック</div>
     </div>
     <div class="mc-body">
@@ -421,22 +427,23 @@
       </div>
     </div>
     <div class="mc-status-bar" id="mc-status">ブロックをえらんでください。</div>
-    <div class="pad-guide" style="margin-top:10px;">
+    <div class="pad-guide" style="margin-top:8px;">
       <span><span class="mark-o">〇</span> せんたく</span>
       <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
     </div>
   </div>
 
+  <!-- 5. CDプレイヤー画面 -->
   <div id="cd-screen" class="sub-screen">
     <div class="bios-header">
-      <div class="bios-title">CD PLAYER</div>
+      <div style="font-weight:bold;">CD PLAYER</div>
       <div style="font-size:12px;">STEREO SOUND</div>
     </div>
     <div class="cd-visualizer">
       <canvas id="viz-canvas"></canvas>
       <div class="cd-status-box">
-        <div id="cd-track" style="font-size:20px; font-weight:bold; color:#ffe600;">TRACK 01</div>
-        <div id="cd-time" style="font-size:15px; margin-top:4px;">00:00 - STOP</div>
+        <div id="cd-track" style="font-size:19px; font-weight:bold; color:#ffe600;">TRACK 01</div>
+        <div id="cd-time" style="font-size:14px; margin-top:4px;">00:00 - STOP</div>
       </div>
       <div class="cd-btns">
         <button class="cd-btn" onclick="changeTrack(-1)">⏮</button>
@@ -446,14 +453,28 @@
       </div>
     </div>
     <div class="pad-guide">
-      <span><span class="mark-t">△</span> ビジュアライザー連動</span>
+      <span><span class="mark-o">〇</span> さいせい</span>
       <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> もどる</span>
+    </div>
+  </div>
+
+  <!-- 6. ディスク起動（3Dテスト空間） -->
+  <div id="disc-screen" class="sub-screen">
+    <div class="bios-header">
+      <div style="font-weight:bold; color:#0f0;">PS-EXE: 3D POLYGON TEST</div>
+      <div style="font-size:11px;">TAP TO SPIN</div>
+    </div>
+    <canvas id="game-canvas" onclick="boostCube()"></canvas>
+    <div class="pad-guide">
+      <span>画面タップでポリゴン加速</span>
+      <span onclick="closeSub()" style="cursor:pointer;"><span class="mark-x">×</span> BIOSへもどる</span>
     </div>
   </div>
 </div>
 <script>
   let audioCtx = null;
   let isBooting = false;
+  let isEarlyBios = false; // false: 後期型(青), true: 前期型(灰＋虹色タイル)
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -480,7 +501,7 @@
 
     const sparkle = [587.33, 880.00, 1174.66, 1760.00, 1318.51, 1760.00];
     sparkle.forEach((freq, idx) => {
-      const start = now + 2.4 + idx * 0.14;
+      const start = now + 2.3 + idx * 0.14;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
@@ -522,7 +543,7 @@
     if (isBooting) return;
     isBooting = true;
     document.getElementById('tap-start-label').style.visibility = 'hidden';
-    document.getElementById('sce-diamond').classList.add('booting');
+    document.getElementById('boot-sce').classList.add('booting');
     playAuthenticBootSound();
 
     const sce = document.getElementById('boot-sce');
@@ -542,8 +563,8 @@
       setTimeout(() => {
         ps.style.display = 'none';
         isBooting = false;
-      }, 500);
-    }, 4600);
+      }, 450);
+    }, 4500);
   }
 
   function resetSystem() {
@@ -551,12 +572,17 @@
     closeSub();
     const sce = document.getElementById('boot-sce');
     const ps = document.getElementById('boot-ps');
-    document.getElementById('sce-diamond').classList.remove('booting');
+    sce.classList.remove('booting');
     document.getElementById('tap-start-label').style.visibility = 'visible';
     ps.style.display = 'none';
     ps.style.opacity = '0';
     sce.style.display = 'flex';
     sce.style.opacity = '1';
+  }
+
+  function toggleBiosTheme() {
+    playUiBeep('ok');
+    isEarlyBios = !isEarlyBios;
   }
 
   function openSub(id) {
@@ -571,6 +597,7 @@
     document.querySelectorAll('.sub-screen').forEach(el => el.classList.remove('active'));
   }
 
+  // === 背景描画（後期型: 青ポリゴン / 前期型: グレー＋虹色タイル） ===
   const bgCanvas = document.getElementById('bg-canvas');
   const bgCtx = bgCanvas.getContext('2d');
   const polys = Array.from({ length: 14 }, () => ({
@@ -583,37 +610,77 @@
     bgCanvas.width = bgCanvas.clientWidth;
     bgCanvas.height = bgCanvas.clientHeight;
     const w = bgCanvas.width, h = bgCanvas.height;
-    const grad = bgCtx.createRadialGradient(w * 0.3, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.8);
-    grad.addColorStop(0, '#2759bd');
-    grad.addColorStop(0.6, '#0d2259');
-    grad.addColorStop(1, '#040b24');
-    bgCtx.fillStyle = grad;
-    bgCtx.fillRect(0, 0, w, h);
 
-    polys.forEach(p => {
-      p.angle += p.speed;
-      p.y += p.vy;
-      if (p.y < -0.15) p.y = 1.15;
-      bgCtx.save();
-      bgCtx.translate(p.x * w, p.y * h);
-      bgCtx.rotate(p.angle);
-      bgCtx.fillStyle = `rgba(110, 180, 255, ${p.alpha})`;
-      bgCtx.strokeStyle = `rgba(170, 220, 255, ${p.alpha * 1.4})`;
-      bgCtx.lineWidth = 1.5;
-      bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
-      bgCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
-      bgCtx.restore();
-    });
+    if (!isEarlyBios) {
+      const grad = bgCtx.createRadialGradient(w * 0.3, h * 0.25, 20, w * 0.5, h * 0.5, w * 0.8);
+      grad.addColorStop(0, '#2759bd');
+      grad.addColorStop(0.6, '#0d2259');
+      grad.addColorStop(1, '#040b24');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, w, h);
+
+      polys.forEach(p => {
+        p.angle += p.speed;
+        p.y += p.vy;
+        if (p.y < -0.15) p.y = 1.15;
+        bgCtx.save();
+        bgCtx.translate(p.x * w, p.y * h);
+        bgCtx.rotate(p.angle);
+        bgCtx.fillStyle = `rgba(110, 180, 255, ${p.alpha})`;
+        bgCtx.strokeStyle = `rgba(170, 220, 255, ${p.alpha * 1.4})`;
+        bgCtx.lineWidth = 1.5;
+        bgCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
+        bgCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.75);
+        bgCtx.restore();
+      });
+    } else {
+      bgCtx.fillStyle = '#8e9299';
+      bgCtx.fillRect(0, 0, w, h);
+      const cols = 8, rows = 6;
+      const cw = w / cols, ch = h / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hue = (c * 32 + r * 28) % 360;
+          bgCtx.fillStyle = `hsla(${hue}, 70%, 58%, 0.45)`;
+          bgCtx.fillRect(c * cw + 3, r * ch + 3, cw - 6, ch - 6);
+          bgCtx.strokeStyle = 'rgba(255,255,255,0.4)';
+          bgCtx.strokeRect(c * cw + 3, r * ch + 3, cw - 6, ch - 6);
+        }
+      }
+    }
     requestAnimationFrame(drawBg);
   }
   drawBg();
+
+  // === ドット絵アイコン描画（8x8ピクセルアート） ===
+  const pixelArts = {
+    chocobo: { c: '#ffde00', m: ['00111000','01111100','01011000','00111100','01111110','01111100','00101000','01101100'] },
+    car:     { c: '#ff4444', m: ['00000000','00111100','01111110','11111111','11111111','01000010','01000010','00000000'] },
+    zombie:  { c: '#55dd77', m: ['00111100','01111110','01011010','01111110','00111100','01111110','00100100','00100100'] },
+    box:     { c: '#d49b54', m: ['00000000','01111110','01000010','01011010','01000010','01111110','00000000','00000000'] },
+    cap:     { c: '#ff8822', m: ['00111100','01111110','11111111','01011010','01111110','00111100','01000010','00000000'] },
+    ball:    { c: '#ffffff', m: ['00111100','01011010','10100101','11000011','11000011','10100101','01011010','00111100'] }
+  };
+
+  function drawPixelIcon(canvas, key) {
+    const ctx = canvas.getContext('2d');
+    const art = pixelArts[key];
+    ctx.clearRect(0, 0, 16, 16);
+    ctx.fillStyle = art.c;
+    art.m.forEach((row, y) => {
+      for (let x = 0; x < 8; x++) {
+        if (row[x] === '1') ctx.fillRect(x * 2, y * 2, 2, 2);
+      }
+    });
+  }
+
   let slots = [
-    { icon: '⚔️', name: 'ファイナル・ファンタジーVII', info: 'セーブ01 / ミッドガル (1ブロック)' },
-    { icon: '🏎️', name: 'グランツーリスモ', info: 'ガレージデータ / A級 (1ブロック)' },
-    { icon: '🧟', name: 'バイオハザード', info: 'クリス編 ようかん1F (1ブロック)' },
-    { icon: '📦', name: 'メタルギア・ソリッド', info: 'シャドー・モセス島 (1ブロック)' },
-    { icon: '🥁', name: 'パラッパラッパー', info: 'STAGE 3 クリア (1ブロック)' },
-    { icon: '⚽', name: 'ウイニングイレブン', info: 'リーグデータ (1ブロック)' },
+    { key: 'chocobo', name: 'ファイナル・ファンタジーVII', info: 'セーブ01 / ミッドガル (1ブロック)' },
+    { key: 'car', name: 'グランツーリスモ', info: 'ガレージデータ / A級 (1ブロック)' },
+    { key: 'zombie', name: 'バイオハザード', info: 'クリス編 ようかん1F (1ブロック)' },
+    { key: 'box', name: 'メタルギア・ソリッド', info: 'シャドー・モセス島 (1ブロック)' },
+    { key: 'cap', name: 'パラッパラッパー', info: 'STAGE 3 クリア (1ブロック)' },
+    { key: 'ball', name: 'ウイニングイレブン', info: 'リーグデータ (1ブロック)' },
     null, null, null, null, null, null, null, null, null
   ];
   let selectedSlot = -1;
@@ -621,13 +688,19 @@
   function renderMc() {
     const grid = document.getElementById('mc-grid');
     grid.innerHTML = '';
-    const freeCount = slots.filter(s => s === null).length;
-    document.getElementById('free-blocks').textContent = `のこり ${freeCount} ブロック`;
+    document.getElementById('free-blocks').textContent = `のこり ${slots.filter(s => s === null).length} ブロック`;
 
     slots.forEach((item, idx) => {
       const div = document.createElement('div');
       div.className = 'mc-slot' + (idx === selectedSlot ? ' selected' : '');
-      div.innerHTML = item ? item.icon : '<span style="font-size:10px;color:#3d66b3;">・</span>';
+      if (item) {
+        const cvs = document.createElement('canvas');
+        cvs.width = 16; cvs.height = 16;
+        drawPixelIcon(cvs, item.key);
+        div.appendChild(cvs);
+      } else {
+        div.innerHTML = '<span style="font-size:10px;color:#4a7bd0;">・</span>';
+      }
       div.onclick = () => {
         playUiBeep('move');
         selectedSlot = idx;
@@ -637,7 +710,6 @@
     });
     updateMcInfo();
   }
-
   function updateMcInfo() {
     const status = document.getElementById('mc-status');
     const btnCopy = document.getElementById('btn-copy');
@@ -676,6 +748,7 @@
     document.getElementById('mc-status').innerHTML = 'データをさくじょしました。';
   }
 
+  // === CDプレイヤー ===
   let cdPlaying = false, trackNum = 1, secCount = 0, cdTimer = null;
   const melodies = [
     [261.63, 329.63, 392.00, 523.25, 392.00, 329.63],
@@ -750,6 +823,90 @@
     requestAnimationFrame(drawViz);
   }
   drawViz();
+
+  // === ディスク起動（黒PSロゴ -> 3Dワイヤーフレーム空間） ===
+  let cubeSpeed = 0.025;
+  function bootGameDisc() {
+    playUiBeep('ok');
+    const ps = document.getElementById('boot-ps');
+    ps.style.display = 'flex';
+    setTimeout(() => { ps.style.opacity = '1'; }, 20);
+
+    // ディスク読み込み（シーク音）
+    initAudio();
+    [0, 0.35, 0.7].forEach(delay => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, audioCtx.currentTime + delay);
+      osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + delay + 0.15);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + 0.2);
+    });
+
+    setTimeout(() => {
+      ps.style.opacity = '0';
+      setTimeout(() => {
+        ps.style.display = 'none';
+        document.getElementById('disc-screen').classList.add('active');
+      }, 450);
+    }, 1800);
+  }
+
+  function boostCube() {
+    playUiBeep('ok');
+    cubeSpeed = cubeSpeed > 0.08 ? 0.025 : 0.12;
+  }
+
+  const gameCanvas = document.getElementById('game-canvas');
+  const gCtx = gameCanvas.getContext('2d');
+  let rotX = 0, rotY = 0;
+  const pts = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+    [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+  ];
+  const edges = [
+    [0,1],[1,2],[2,3],[3,0],
+    [4,5],[5,6],[6,7],[7,4],
+    [0,4],[1,5],[2,6],[3,7]
+  ];
+
+  function draw3DCube() {
+    if (document.getElementById('disc-screen').classList.contains('active')) {
+      gameCanvas.width = gameCanvas.clientWidth;
+      gameCanvas.height = gameCanvas.clientHeight;
+      const w = gameCanvas.width, h = gameCanvas.height;
+      gCtx.fillStyle = '#000';
+      gCtx.fillRect(0, 0, w, h);
+
+      rotX += cubeSpeed;
+      rotY += cubeSpeed * 1.3;
+
+      const proj = pts.map(([x, y, z]) => {
+        const y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+        const z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+        const x2 = x * Math.cos(rotY) + z1 * Math.sin(rotY);
+        const z2 = -x * Math.sin(rotY) + z1 * Math.cos(rotY);
+        const scale = 180 / (z2 + 4);
+        return [w / 2 + x2 * scale, h / 2 + y1 * scale];
+      });
+
+      gCtx.strokeStyle = '#00ff66';
+      gCtx.lineWidth = 2;
+      edges.forEach(([a, b]) => {
+        gCtx.beginPath();
+        gCtx.moveTo(proj[a][0], proj[a][1]);
+        gCtx.lineTo(proj[b][0], proj[b][1]);
+        gCtx.stroke();
+      });
+    }
+    requestAnimationFrame(draw3DCube);
+  }
+  draw3DCube();
 </script>
 </body>
 </html>
